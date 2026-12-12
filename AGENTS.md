@@ -167,3 +167,4 @@ Keep `AGENTS.md` and `docs/` brief. The future in-app documentation site should 
 - Preserve imported baselines, distinguish missing/unconfirmed values from zero, and use versioned pricing for historical costing.
 - Analytics is read-only initially; no production mutations or migrations without explicit approval.
 - Commercial data requires backend authorization before integration. The initial page policy allows admin, director and executive only.
+- Keep Cost Comparison source workflows on `/analytics/cost-comparison`; no nested upload/project pages. Preserve approved UI copy and primary blue controls; use Excel green only as a secondary accent.

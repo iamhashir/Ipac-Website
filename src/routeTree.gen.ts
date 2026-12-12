@@ -12,8 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AnalyticsIndexRouteImport } from './routes/analytics/index'
 import { Route as AnalyticsCostComparisonIndexRouteImport } from './routes/analytics/cost-comparison/index'
-import { Route as AnalyticsCostComparisonUploadRouteImport } from './routes/analytics/cost-comparison/upload'
-import { Route as AnalyticsCostComparisonProjectsIndexRouteImport } from './routes/analytics/cost-comparison/projects/index'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RequestsRouteImport } from './routes/requests'
@@ -53,16 +51,6 @@ const AnalyticsIndexRoute = AnalyticsIndexRouteImport.update({
 const AnalyticsCostComparisonIndexRoute = AnalyticsCostComparisonIndexRouteImport.update({
   id: '/cost-comparison/',
   path: '/cost-comparison/',
-  getParentRoute: () => AnalyticsRoute,
-} as any)
-const AnalyticsCostComparisonUploadRoute = AnalyticsCostComparisonUploadRouteImport.update({
-  id: '/cost-comparison/upload',
-  path: '/cost-comparison/upload',
-  getParentRoute: () => AnalyticsRoute,
-} as any)
-const AnalyticsCostComparisonProjectsIndexRoute = AnalyticsCostComparisonProjectsIndexRouteImport.update({
-  id: '/cost-comparison/projects/',
-  path: '/cost-comparison/projects/',
   getParentRoute: () => AnalyticsRoute,
 } as any)
 const UsersRoute = UsersRouteImport.update({
@@ -195,8 +183,6 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AnalyticsRouteWithChildren
   '/analytics/': typeof AnalyticsIndexRoute
   '/analytics/cost-comparison/': typeof AnalyticsCostComparisonIndexRoute
-  '/analytics/cost-comparison/upload': typeof AnalyticsCostComparisonUploadRoute
-  '/analytics/cost-comparison/projects/': typeof AnalyticsCostComparisonProjectsIndexRoute
   '/': typeof IndexRoute
   '/clients': typeof ClientsRouteWithChildren
   '/dashboard': typeof DashboardRoute
@@ -226,8 +212,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/analytics': typeof AnalyticsIndexRoute
   '/analytics/cost-comparison': typeof AnalyticsCostComparisonIndexRoute
-  '/analytics/cost-comparison/upload': typeof AnalyticsCostComparisonUploadRoute
-  '/analytics/cost-comparison/projects': typeof AnalyticsCostComparisonProjectsIndexRoute
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/data-import': typeof DataImportRoute
@@ -255,8 +239,6 @@ export interface FileRoutesById {
   '/analytics': typeof AnalyticsRouteWithChildren
   '/analytics/': typeof AnalyticsIndexRoute
   '/analytics/cost-comparison/': typeof AnalyticsCostComparisonIndexRoute
-  '/analytics/cost-comparison/upload': typeof AnalyticsCostComparisonUploadRoute
-  '/analytics/cost-comparison/projects/': typeof AnalyticsCostComparisonProjectsIndexRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/clients': typeof ClientsRouteWithChildren
@@ -290,8 +272,6 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/analytics/'
     | '/analytics/cost-comparison/'
-    | '/analytics/cost-comparison/upload'
-    | '/analytics/cost-comparison/projects/'
     | '/'
     | '/clients'
     | '/dashboard'
@@ -321,8 +301,6 @@ export interface FileRouteTypes {
   to:
     | '/analytics'
     | '/analytics/cost-comparison'
-    | '/analytics/cost-comparison/upload'
-    | '/analytics/cost-comparison/projects'
     | '/'
     | '/dashboard'
     | '/data-import'
@@ -349,8 +327,6 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/analytics/'
     | '/analytics/cost-comparison/'
-    | '/analytics/cost-comparison/upload'
-    | '/analytics/cost-comparison/projects/'
     | '__root__'
     | '/'
     | '/clients'
@@ -423,20 +399,6 @@ declare module '@tanstack/react-router' {
       path: '/cost-comparison'
       fullPath: '/analytics/cost-comparison/'
       preLoaderRoute: typeof AnalyticsCostComparisonIndexRouteImport
-      parentRoute: typeof AnalyticsRoute
-    }
-    '/analytics/cost-comparison/upload': {
-      id: '/cost-comparison/upload'
-      path: '/cost-comparison/upload'
-      fullPath: '/analytics/cost-comparison/upload'
-      preLoaderRoute: typeof AnalyticsCostComparisonUploadRouteImport
-      parentRoute: typeof AnalyticsRoute
-    }
-    '/analytics/cost-comparison/projects/': {
-      id: '/cost-comparison/projects/'
-      path: '/cost-comparison/projects'
-      fullPath: '/analytics/cost-comparison/projects/'
-      preLoaderRoute: typeof AnalyticsCostComparisonProjectsIndexRouteImport
       parentRoute: typeof AnalyticsRoute
     }
     '/users': {
@@ -660,14 +622,10 @@ const OrdersRouteWithChildren =
 interface AnalyticsRouteChildren {
   AnalyticsIndexRoute: typeof AnalyticsIndexRoute
   AnalyticsCostComparisonIndexRoute: typeof AnalyticsCostComparisonIndexRoute
-  AnalyticsCostComparisonUploadRoute: typeof AnalyticsCostComparisonUploadRoute
-  AnalyticsCostComparisonProjectsIndexRoute: typeof AnalyticsCostComparisonProjectsIndexRoute
 }
 const AnalyticsRouteChildren: AnalyticsRouteChildren = {
   AnalyticsIndexRoute: AnalyticsIndexRoute,
   AnalyticsCostComparisonIndexRoute: AnalyticsCostComparisonIndexRoute,
-  AnalyticsCostComparisonUploadRoute: AnalyticsCostComparisonUploadRoute,
-  AnalyticsCostComparisonProjectsIndexRoute: AnalyticsCostComparisonProjectsIndexRoute,
 }
 const AnalyticsRouteWithChildren = AnalyticsRoute._addFileChildren(AnalyticsRouteChildren)
 
