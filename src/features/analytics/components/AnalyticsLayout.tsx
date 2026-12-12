@@ -24,14 +24,14 @@ export function AnalyticsLayout() {
 		);
 	}
 	return (
-		<div className="flex min-h-screen flex-col bg-app-bg text-app-text md:h-screen md:min-h-0 md:flex-row">
-			<div className="hidden shrink-0 md:block"><Sidebar /></div>
-			<header className="flex items-center justify-between border-b border-app-border bg-app-surface px-5 py-3 md:hidden">
+		<div className="flex min-h-screen flex-col bg-app-bg text-app-text lg:h-screen lg:min-h-0 lg:flex-row">
+			<div className="hidden shrink-0 lg:block"><Sidebar /></div>
+			<header className="flex items-center justify-between border-b border-app-border bg-app-surface px-5 py-3 lg:hidden">
 				<Link to="/dashboard" className="font-semibold text-app-text-strong">IPAC Admin</Link>
 				<Link to="/analytics" className="text-sm font-semibold text-primary-700 dark:text-primary-300">Analytics</Link>
 			</header>
-			<main className="min-w-0 flex-1 overflow-y-auto">
-				<div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+			<main className="min-w-0 min-h-0 flex-1 lg:overflow-y-auto">
+				<div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-6 sm:py-8 xl:px-10 xl:py-10">
 					<Outlet />
 				</div>
 			</main>

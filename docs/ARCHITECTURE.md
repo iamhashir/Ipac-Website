@@ -294,3 +294,5 @@ Future architecture: source adapters → normalized planned/actual model → sha
 The hub displays six approved modules: Cost Comparison, Material Analysis, Manpower Analysis, Profitability, Additional Costs and Packaging Statistics. Only Cost Comparison is navigable; the other five are non-interactive, in-development cards. Module availability is represented by the registry's discriminated status type, not by placeholder routes. Preserve user-approved page copy unless explicitly asked to change it.
 
 Use the existing primary blue palette for active controls, focus, and navigation. Excel green is an icon accent only.
+
+The Cost Comparison selector uses an animated full-surface primary-blue selection instead of an underline. Workspace responsiveness is based on available container width (including when the sidebar is present): narrow project tables move client/status into the project cell, and source controls and the selected-source toolbar adapt without page-level horizontal scrolling. Desktop analytics sidebar starts at the large breakpoint.

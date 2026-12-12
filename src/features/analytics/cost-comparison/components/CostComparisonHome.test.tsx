@@ -41,6 +41,20 @@ describe("CostComparisonHome", () => {
 		await screen.findByRole("button", { name: "Existing Database" });
 		expect(screen.getByRole("table")).toBeTruthy();
 	});
+	it("updates the selected state while switching between sources", async () => {
+		render(<CostComparisonHome />);
+		const excel = screen.getByRole("button", { name: "Excel Workbook" });
+		const project = screen.getByRole("button", { name: "Existing Database" });
+		expect(project.getAttribute("aria-pressed")).toBe("true");
+		expect(excel.getAttribute("aria-pressed")).toBe("false");
+		fireEvent.click(excel);
+		expect(excel.getAttribute("aria-pressed")).toBe("true");
+		expect(project.getAttribute("aria-pressed")).toBe("false");
+		await screen.findByText("Drop your Excel workbook here");
+		fireEvent.click(project);
+		await screen.findByRole("table");
+		expect(project.getAttribute("aria-pressed")).toBe("true");
+	});
 	it("switches to Excel and selects a local workbook without parsing", async () => {
 		render(<CostComparisonHome />);
 		fireEvent.click(screen.getByRole("button", { name: "Excel Workbook" }));
