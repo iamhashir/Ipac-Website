@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
 	Building2,
+	ChartNoAxesCombined,
 	ClipboardList,
 	Copy,
 	FileText,
@@ -25,6 +26,7 @@ const navItems = [
 	{ to: "/inventory-duplicates", label: "Variant Duplicates", icon: Copy },
 	{ to: "/requests", label: "Requests", icon: ClipboardList },
 	{ to: "/reports", label: "Reports", icon: FileText },
+	{ to: "/analytics", label: "Analytics", icon: ChartNoAxesCombined },
 	{ to: "/settings", label: "Settings", icon: Settings },
 ];
 

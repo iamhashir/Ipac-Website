@@ -284,3 +284,9 @@ The active Edge Function is `create-user`. It uses a service-role key server-sid
 5. Treat role names as technical details, not business truth.
 6. Expect database triggers to change state indirectly.
 7. Prefer small, focused changes with validation.
+
+## Analytics foundation
+
+The Analytics hub is separate from operational Reports. The `/analytics` layout guards all child routes and shares the existing sidebar. `/analytics/cost-comparison` offers Excel and database project sources; their upload and selection screens are navigation shells until data integration. The typed module registry lives in `src/features/analytics/config/modules.ts`.
+
+Future architecture: source adapters → normalized planned/actual model → shared calculation engine → comparison UI. Preserve the imported baseline, do not treat missing actuals as zero, and keep box instance granularity explicit. No production writes or schema changes are included in the foundation.
