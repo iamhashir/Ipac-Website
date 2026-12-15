@@ -302,3 +302,5 @@ The selected-source toolbar separates Back from Change source. Back restores onl
 ## Admin application shell
 
 `src/routes/_admin.tsx` is a pathless parent for admin pages. `src/components/layouts/AdminLayout.tsx` renders the sidebar and scrollable route outlet once, retains the existing role policy, and resets workspace scrolling on pathname changes. Admin route files live under `src/routes/_admin/`; public URLs, login, and client portal routes remain unchanged. Page loading and error content belongs inside the shared shell. Collapse and Motion are separate follow-up changes.
+
+The layout regression tests in `src/components/layouts/AdminLayout.test.tsx` use a memory router and mocked authentication to verify sidebar/workspace persistence, scroll reset, access redirects, and separation from login and portal routes. Run them with `npm test -- src/components/layouts/AdminLayout.test.tsx`; regenerate the route tree through the normal Vite build when route files change.

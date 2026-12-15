@@ -29,8 +29,8 @@ describe("CostComparisonHome", () => {
 		expect(screen.getByRole("button", { name: "Existing Database" }).getAttribute("aria-pressed")).toBe("true");
 		expect(screen.getByText("Compare planned and actual production costs.")).toBeTruthy();
 		fireEvent.change(screen.getByRole("searchbox"), { target: { value: "IPAC-002" } });
-		expect(screen.queryByRole("button", { name: "Project Alpha", exact: true })).toBeNull();
-		expect(screen.getByRole("button", { name: "Project Beta", exact: true })).toBeTruthy();
+		expect(screen.queryByRole("button", { name: "Project Alpha" })).toBeNull();
+		expect(screen.getByRole("button", { name: "Project Beta" })).toBeTruthy();
 	});
 	it("selects a project and restores the source picker on change", async () => {
 		render(<CostComparisonHome />);
@@ -49,7 +49,7 @@ describe("CostComparisonHome", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Next" }));
 		expect(screen.getByText("11–12 of 12")).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Select Batch Project 11" }));
-		fireEvent.click(await screen.findByRole("button", { name: "Back", exact: true }));
+		fireEvent.click(await screen.findByRole("button", { name: "Back" }));
 		const search = await screen.findByRole("searchbox") as HTMLInputElement;
 		expect(search.value).toBe("Batch");
 		expect((screen.getByRole("combobox", { name: "Filter by client" }) as HTMLSelectElement).value).toBe("a");
@@ -84,7 +84,7 @@ describe("CostComparisonHome", () => {
 		await screen.findByRole("button", { name: "Change source" });
 		await waitFor(() => expect(screen.getByText("quotation.xlsx")).toBeTruthy());
 		expect(screen.getByText("Analysis is not available yet.")).toBeTruthy();
-		fireEvent.click(screen.getByRole("button", { name: "Back", exact: true }));
+		fireEvent.click(screen.getByRole("button", { name: "Back" }));
 		await screen.findByText("Drop your Excel workbook here");
 		expect(screen.queryByRole("group", { name: "Analysis source" })).toBeNull();
 	});
