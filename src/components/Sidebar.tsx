@@ -8,10 +8,14 @@ import {
 	LayoutDashboard,
 	LogOut,
 	Package,
+	PanelLeftClose,
+	PanelLeftOpen,
 	Settings,
 	ShoppingCart,
 	Users,
 } from "lucide-react";
+import { motion, type Transition, useReducedMotion } from "motion/react";
+import { useId } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { canAccessPage } from "../lib/access";
 import { cn } from "../lib/cn";
@@ -30,43 +34,98 @@ const navItems = [
 	{ to: "/settings", label: "Settings", icon: Settings },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+	collapsed: boolean;
+	onToggle: () => void;
+}
+
+export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 	const location = useLocation();
 	const { profile, signOut } = useAuth();
+	const reduceMotion = useReducedMotion();
+	const navigationId = useId();
 
 	const role = profile?.roles?.name ?? null;
 	const visibleNavItems = navItems.filter((item) =>
 		canAccessPage(role, item.to),
 	);
+	const displayName = profile?.full_name || "Admin";
+	const displayRole = role || "User";
+	const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
+	const widthTransition: Transition = reduceMotion
+		? { duration: 0 }
+		: { type: "spring", stiffness: 420, damping: 42, mass: 0.75 };
+	const labelTransition: Transition = reduceMotion
+		? { duration: 0 }
+		: { duration: 0.16, delay: collapsed ? 0 : 0.09, ease: "easeOut" };
+	const labelAnimation = { opacity: collapsed ? 0 : 1, x: collapsed ? -6 : 0 };
 
 	return (
-		<aside className="w-64 bg-white border-r border-neutral-200 h-screen flex flex-col">
-			{/* Logo */}
-			<div className="h-16 flex items-center px-6 border-b border-neutral-200">
-				<h1 className="text-xl font-bold text-neutral-900">IPAC Admin</h1>
+		<motion.aside
+			aria-label="Admin sidebar"
+			data-state={collapsed ? "collapsed" : "expanded"}
+			initial={false}
+			animate={{ width: collapsed ? "4.5rem" : "16rem" }}
+			transition={widthTransition}
+			className="flex h-full w-64 min-w-0 shrink-0 flex-col overflow-hidden border-r border-neutral-200 bg-white"
+		>
+			<div className="relative flex h-16 shrink-0 items-center overflow-hidden border-b border-neutral-200">
+				{/* biome-ignore lint/a11y/useHeadingContent: The brand is only visible in the expanded sidebar. */}
+				<motion.h1
+					aria-hidden={collapsed}
+					initial={false}
+					animate={labelAnimation}
+					transition={labelTransition}
+					className="ml-6 mr-14 min-w-0 flex-1 truncate whitespace-nowrap text-xl font-bold text-neutral-900"
+				>
+					IPAC Admin
+				</motion.h1>
+				<motion.button
+					type="button"
+					aria-label={toggleLabel}
+					aria-expanded={!collapsed}
+					aria-controls={navigationId}
+					title={toggleLabel}
+					onClick={onToggle}
+					whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+					className="absolute right-3.5 flex size-10 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 motion-safe:transition-colors"
+				>
+					{collapsed ? (
+						<PanelLeftOpen aria-hidden="true" className="size-5" />
+					) : (
+						<PanelLeftClose aria-hidden="true" className="size-5" />
+					)}
+				</motion.button>
 			</div>
 
-			{/* User Info */}
-			<div className="px-4 py-4 border-b border-neutral-100">
-				<div className="flex items-center gap-3">
-					<div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
-						<span className="text-primary-600 font-semibold">
-							{profile?.full_name?.charAt(0) || "A"}
-						</span>
-					</div>
-					<div className="flex-1 min-w-0">
-						<p className="text-sm font-medium text-neutral-900 truncate">
-							{profile?.full_name || "Admin"}
-						</p>
-						<p className="text-xs text-neutral-500 truncate">
-							{profile?.roles?.name || "User"}
-						</p>
-					</div>
+			<div
+				className="flex shrink-0 items-center gap-3 overflow-hidden border-b border-neutral-100 px-4 py-4"
+				title={collapsed ? `${displayName} · ${displayRole}` : undefined}
+			>
+				<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100">
+					<span className="font-semibold text-primary-600">
+						{displayName.charAt(0)}
+					</span>
 				</div>
+				<motion.div
+					aria-hidden={collapsed}
+					initial={false}
+					animate={labelAnimation}
+					transition={labelTransition}
+					className="min-w-0 flex-1 overflow-hidden whitespace-nowrap"
+				>
+					<p className="truncate text-sm font-medium text-neutral-900">
+						{displayName}
+					</p>
+					<p className="truncate text-xs text-neutral-500">{displayRole}</p>
+				</motion.div>
 			</div>
 
-			{/* Navigation */}
-			<nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+			<nav
+				id={navigationId}
+				aria-label="Admin navigation"
+				className="min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-3 py-4"
+			>
 				{visibleNavItems.map((item) => {
 					const isActive =
 						location.pathname === item.to ||
@@ -75,31 +134,51 @@ export function Sidebar() {
 						<Link
 							key={item.to}
 							to={item.to}
+							aria-label={item.label}
+							aria-current={isActive ? "page" : undefined}
+							title={collapsed ? item.label : undefined}
 							className={cn(
-								"flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+								"flex min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 motion-safe:transition-colors",
 								isActive
 									? "bg-primary-50 text-primary-700"
 									: "text-neutral-700 hover:bg-neutral-100",
 							)}
 						>
-							<item.icon className="w-5 h-5" />
-							{item.label}
+							<item.icon aria-hidden="true" className="size-5 shrink-0" />
+							<motion.span
+								aria-hidden="true"
+								initial={false}
+								animate={labelAnimation}
+								transition={labelTransition}
+								className="min-w-0 flex-1 truncate"
+							>
+								{item.label}
+							</motion.span>
 						</Link>
 					);
 				})}
 			</nav>
 
-			{/* Sign Out */}
-			<div className="p-3 border-t border-neutral-200">
+			<div className="shrink-0 border-t border-neutral-200 p-3">
 				<button
 					type="button"
+					aria-label="Sign Out"
+					title={collapsed ? "Sign Out" : undefined}
 					onClick={signOut}
-					className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-medium text-neutral-700 hover:bg-neutral-100 transition-colors"
+					className="flex w-full min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 motion-safe:transition-colors"
 				>
-					<LogOut className="w-5 h-5" />
-					Sign Out
+					<LogOut aria-hidden="true" className="size-5 shrink-0" />
+					<motion.span
+						aria-hidden="true"
+						initial={false}
+						animate={labelAnimation}
+						transition={labelTransition}
+						className="min-w-0 flex-1 truncate text-left"
+					>
+						Sign Out
+					</motion.span>
 				</button>
 			</div>
-		</aside>
+		</motion.aside>
 	);
 }
