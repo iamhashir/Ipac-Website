@@ -12,15 +12,14 @@ import {
 	X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ItemDbRecordForm } from "../../components/clients/ItemDbRecordForm";
-import { TaqaDataImportPanel } from "../../components/clients/TaqaDataImportPanel";
-import { Sidebar } from "../../components/Sidebar";
-import { useToastContext } from "../../components/ui/ToastProvider";
-import { useAuth } from "../../hooks/useAuth";
-import { useRequirePageAccess } from "../../hooks/usePageAccess";
-import { db, supabase } from "../../lib/supabase";
+import { ItemDbRecordForm } from "../../../components/clients/ItemDbRecordForm";
+import { TaqaDataImportPanel } from "../../../components/clients/TaqaDataImportPanel";
+import { useToastContext } from "../../../components/ui/ToastProvider";
+import { useAuth } from "../../../hooks/useAuth";
+import { useRequirePageAccess } from "../../../hooks/usePageAccess";
+import { db, supabase } from "../../../lib/supabase";
 
-export const Route = createFileRoute("/clients/$clientId")({
+export const Route = createFileRoute("/_admin/clients/$clientId")({
 	component: ClientWorkspacePage,
 });
 
@@ -710,7 +709,7 @@ function ClientWorkspacePage() {
 
 	if (authLoading || loadingClient) {
 		return (
-			<div className="min-h-screen flex items-center justify-center bg-neutral-50">
+			<div className="min-h-full flex items-center justify-center bg-neutral-50">
 				<Loader2 className="w-8 h-8 animate-spin text-primary-600" />
 			</div>
 		);
@@ -718,9 +717,8 @@ function ClientWorkspacePage() {
 
 	if (clientError || !client) {
 		return (
-			<div className="flex h-screen bg-neutral-50">
-				<Sidebar />
-				<main className="flex-1 overflow-y-auto p-8">
+			<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+				<div className="min-w-0 flex-1 p-8">
 					<div className="max-w-5xl mx-auto">
 						<Link
 							to="/clients"
@@ -733,7 +731,7 @@ function ClientWorkspacePage() {
 							Could not load this client workspace.
 						</div>
 					</div>
-				</main>
+				</div>
 			</div>
 		);
 	}
@@ -741,9 +739,8 @@ function ClientWorkspacePage() {
 	const isTaqaClient = /(taqa|taka)/i.test(client.name || "");
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto p-8">
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+			<div className="min-w-0 flex-1 p-8">
 				<div className="max-w-6xl mx-auto space-y-6">
 					<div className="flex items-start justify-between gap-4">
 						<div>
@@ -1242,7 +1239,7 @@ function ClientWorkspacePage() {
 						)}
 					</section>
 				</div>
-			</main>
+			</div>
 
 			<Dialog.Root
 				open={!!selectedItemForPackages}

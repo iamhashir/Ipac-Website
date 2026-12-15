@@ -1,11 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Sidebar } from "../components/Sidebar";
-import { RequestsPage } from "../features/requests/components/RequestsPage";
-import { useAuth } from "../hooks/useAuth";
-import { useRequirePageAccess } from "../hooks/usePageAccess";
+import { RequestsPage } from "../../features/requests/components/RequestsPage";
+import { useAuth } from "../../hooks/useAuth";
+import { useRequirePageAccess } from "../../hooks/usePageAccess";
 
-export const Route = createFileRoute("/requests")({
+export const Route = createFileRoute("/_admin/requests")({
 	component: RequestsRoute,
 });
 
@@ -23,8 +22,7 @@ function RequestsRoute() {
 	if (authLoading) return null;
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
+		<div className="flex h-full min-w-0 flex-col bg-neutral-50">
 			<RequestsPage />
 		</div>
 	);

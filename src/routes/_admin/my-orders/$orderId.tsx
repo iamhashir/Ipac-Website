@@ -8,11 +8,10 @@ import {
 	Package,
 	PackageX,
 } from "lucide-react";
-import { Sidebar } from "../../components/Sidebar";
-import { useRequirePageAccess } from "../../hooks/usePageAccess";
-import { supabase } from "../../lib/supabase";
+import { useRequirePageAccess } from "../../../hooks/usePageAccess";
+import { supabase } from "../../../lib/supabase";
 
-export const Route = createFileRoute("/my-orders/$orderId")({
+export const Route = createFileRoute("/_admin/my-orders/$orderId")({
 	component: MyOrderDetailPage,
 });
 
@@ -42,7 +41,7 @@ interface BoxRow {
 
 function MyOrderDetailPage() {
 	const { user, loading: authLoading } = useRequirePageAccess();
-	const { orderId } = useParams({ from: "/my-orders/$orderId" });
+	const { orderId } = useParams({ from: "/_admin/my-orders/$orderId" });
 
 	// All queries are constrained by RLS to the client's own order data.
 	const { data, isLoading } = useQuery({
@@ -90,20 +89,18 @@ function MyOrderDetailPage() {
 
 	if (authLoading || isLoading) {
 		return (
-			<div className="flex h-screen bg-neutral-50">
-				<Sidebar />
-				<main className="flex-1 flex items-center justify-center">
+			<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+				<div className="min-w-0 flex-1 flex items-center justify-center">
 					<Loader2 className="w-8 h-8 animate-spin text-primary-600" />
-				</main>
+				</div>
 			</div>
 		);
 	}
 
 	if (!data?.order) {
 		return (
-			<div className="flex h-screen bg-neutral-50">
-				<Sidebar />
-				<main className="flex-1 flex flex-col items-center justify-center text-center p-8">
+			<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+				<div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center p-8">
 					<PackageX className="w-12 h-12 text-neutral-300 mb-4" />
 					<h2 className="text-xl font-semibold text-neutral-900">
 						Order not found
@@ -118,7 +115,7 @@ function MyOrderDetailPage() {
 						<ArrowLeft className="w-4 h-4" />
 						Back to My Orders
 					</Link>
-				</main>
+				</div>
 			</div>
 		);
 	}
@@ -126,9 +123,8 @@ function MyOrderDetailPage() {
 	const { order, boxes } = data;
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto">
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+			<div className="min-w-0 flex-1">
 				<div className="p-8 max-w-5xl mx-auto">
 					<Link
 						to="/my-orders"
@@ -201,7 +197,7 @@ function MyOrderDetailPage() {
 						</div>
 					)}
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }

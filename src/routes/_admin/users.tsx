@@ -20,14 +20,13 @@ import {
 	X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Sidebar } from "../components/Sidebar";
-import { useAuth } from "../hooks/useAuth";
-import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { useRequirePageAccess } from "../hooks/usePageAccess";
-import { useToast } from "../hooks/useToast";
-import { db } from "../lib/supabase";
+import { useAuth } from "../../hooks/useAuth";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useRequirePageAccess } from "../../hooks/usePageAccess";
+import { useToast } from "../../hooks/useToast";
+import { db } from "../../lib/supabase";
 
-export const Route = createFileRoute("/users")({
+export const Route = createFileRoute("/_admin/users")({
 	component: UsersPage,
 });
 
@@ -406,16 +405,15 @@ function UsersPage() {
 
 	if (authLoading) {
 		return (
-			<div className="min-h-screen flex items-center justify-center bg-neutral-50">
+			<div className="min-h-full flex items-center justify-center bg-neutral-50">
 				<Loader2 className="w-8 h-8 animate-spin text-primary-600" />
 			</div>
 		);
 	}
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto">
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+			<div className="min-w-0 flex-1">
 				<div className="p-8">
 					<div className="flex items-center justify-between mb-8">
 						<div>
@@ -788,7 +786,7 @@ function UsersPage() {
 						)}
 					</div>
 				</div>
-			</main>
+			</div>
 
 			{showAddUser && (
 				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">

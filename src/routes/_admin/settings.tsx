@@ -11,18 +11,17 @@ import {
 	User,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Sidebar } from "../components/Sidebar";
-import { ReleaseInfoPanel } from "../features/settings/components/ReleaseInfoPanel";
-import { ThemeSelector } from "../features/settings/components/ThemeSelector";
-import { useAuth } from "../hooks/useAuth";
-import { useRequirePageAccess } from "../hooks/usePageAccess";
+import { ReleaseInfoPanel } from "../../features/settings/components/ReleaseInfoPanel";
+import { ThemeSelector } from "../../features/settings/components/ThemeSelector";
+import { useAuth } from "../../hooks/useAuth";
+import { useRequirePageAccess } from "../../hooks/usePageAccess";
 import {
 	getThemePreference,
 	setThemePreference,
 	type ThemePreference,
-} from "../lib/theme";
+} from "../../lib/theme";
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute("/_admin/settings")({
 	component: SettingsPage,
 });
 
@@ -61,7 +60,7 @@ function SettingsPage() {
 
 	if (authLoading) {
 		return (
-			<div className="min-h-screen flex items-center justify-center bg-neutral-50">
+			<div className="min-h-full flex items-center justify-center bg-neutral-50">
 				<Loader2 className="w-8 h-8 animate-spin text-primary-600" />
 			</div>
 		);
@@ -77,9 +76,8 @@ function SettingsPage() {
 	];
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto">
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+			<div className="min-w-0 flex-1">
 				<div className="p-8">
 					<div className="mb-8">
 						<h1 className="text-2xl font-bold text-neutral-900">Settings</h1>
@@ -416,7 +414,7 @@ function SettingsPage() {
 						</div>
 					</div>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }
