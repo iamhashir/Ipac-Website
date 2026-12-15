@@ -16,8 +16,8 @@ import {
 	Truck,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { MaterialsTable } from "../components/inventory/MaterialsTable";
-import { SuppliersTable } from "../components/inventory/SuppliersTable";
+import { MaterialsTable } from "../../components/inventory/MaterialsTable";
+import { SuppliersTable } from "../../components/inventory/SuppliersTable";
 import type {
 	Material,
 	MaterialVariant,
@@ -26,17 +26,16 @@ import type {
 	TagItem,
 	Unit,
 	VariantTag,
-} from "../components/inventory/types";
-import { VariantsTable } from "../components/inventory/VariantsTable";
-import { Sidebar } from "../components/Sidebar";
-import { InventoryCommunicationsTab } from "../features/inventory-communications/components/InventoryCommunicationsTab";
-import type { VariantCommunicationItem } from "../features/inventory-communications/types";
-import { useAuth } from "../hooks/useAuth";
-import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { useRequirePageAccess } from "../hooks/usePageAccess";
-import { supabase } from "../lib/supabase";
+} from "../../components/inventory/types";
+import { VariantsTable } from "../../components/inventory/VariantsTable";
+import { InventoryCommunicationsTab } from "../../features/inventory-communications/components/InventoryCommunicationsTab";
+import type { VariantCommunicationItem } from "../../features/inventory-communications/types";
+import { useAuth } from "../../hooks/useAuth";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useRequirePageAccess } from "../../hooks/usePageAccess";
+import { supabase } from "../../lib/supabase";
 
-export const Route = createFileRoute("/inventory")({
+export const Route = createFileRoute("/_admin/inventory")({
 	component: InventoryPage,
 });
 
@@ -1186,16 +1185,15 @@ function InventoryPage() {
 
 	if (authLoading) {
 		return (
-			<div className="min-h-screen flex items-center justify-center bg-neutral-50">
+			<div className="min-h-full flex items-center justify-center bg-neutral-50">
 				<Loader2 className="w-8 h-8 animate-spin text-primary-600" />
 			</div>
 		);
 	}
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto">
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+			<div className="min-w-0 flex-1">
 				<div className="p-8">
 					<div className="flex items-center justify-between mb-8">
 						<div>
@@ -1402,7 +1400,7 @@ function InventoryPage() {
 						)}
 					</div>
 				</div>
-			</main>
+			</div>
 
 			<Dialog.Root open={modalOpen} onOpenChange={setModalOpen}>
 				<Dialog.Portal>

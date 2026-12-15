@@ -3,12 +3,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import ExcelJS from "exceljs";
 import { AlertCircle, CheckCircle2, FileUp, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { Sidebar } from "../components/Sidebar";
-import { useToastContext } from "../components/ui/ToastProvider";
-import { useRequirePageAccess } from "../hooks/usePageAccess";
-import { supabase } from "../lib/supabase";
+import { useToastContext } from "../../components/ui/ToastProvider";
+import { useRequirePageAccess } from "../../hooks/usePageAccess";
+import { supabase } from "../../lib/supabase";
 
-export const Route = createFileRoute("/data-import")({
+export const Route = createFileRoute("/_admin/data-import")({
 	component: DataImportPage,
 });
 
@@ -270,9 +269,8 @@ function DataImportPage() {
 	});
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto p-8">
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+			<div className="min-w-0 flex-1 p-8">
 				<div className="max-w-4xl mx-auto">
 					<div className="mb-8">
 						<h1 className="text-2xl font-bold text-neutral-900">
@@ -466,7 +464,7 @@ function DataImportPage() {
 						)}
 					</div>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }

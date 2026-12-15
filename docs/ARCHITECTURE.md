@@ -287,7 +287,7 @@ The active Edge Function is `create-user`. It uses a service-role key server-sid
 
 ## Analytics foundation
 
-The Analytics hub is separate from operational Reports. The `/analytics` layout guards all child routes and shares the existing sidebar. `/analytics/cost-comparison` is a single segmented workspace with Existing Database selected by default. Excel selection stays local; the project table reads only RLS-scoped order metadata. Selecting either source collapses the picker to a compact toolbar. No nested source routes, workbook parsing or costing yet. The typed module registry lives in `src/features/analytics/config/modules.ts`.
+The Analytics hub is separate from operational Reports. The pathless `/_admin` route owns the persistent sidebar and workspace; the `/analytics` layout retains its access checks and page-specific content container. `/analytics/cost-comparison` is a single segmented workspace with Existing Database selected by default. Excel selection stays local; the project table reads only RLS-scoped order metadata. Selecting either source collapses the picker to a compact toolbar. No nested source routes, workbook parsing or costing yet. The typed module registry lives in `src/features/analytics/config/modules.ts`.
 
 Future architecture: source adapters → normalized planned/actual model → shared calculation engine → comparison UI. Preserve the imported baseline, do not treat missing actuals as zero, and keep box instance granularity explicit. No production writes or schema changes are included in the foundation.
 
@@ -295,6 +295,12 @@ The hub displays six approved modules: Cost Comparison, Material Analysis, Manpo
 
 Use the existing primary blue palette for active controls, focus, and navigation. Excel green is an icon accent only.
 
-The Cost Comparison selector uses an animated full-surface primary-blue selection instead of an underline. Workspace responsiveness is based on available container width (including when the sidebar is present): narrow project tables move client/status into the project cell, and source controls and the selected-source toolbar adapt without page-level horizontal scrolling. Desktop analytics sidebar starts at the large breakpoint.
+The Cost Comparison selector uses an animated full-surface primary-blue selection instead of an underline. Workspace responsiveness is based on available container width (including when the sidebar is present): narrow project tables move client/status into the project cell, and source controls and the selected-source toolbar adapt without page-level horizontal scrolling. The shared sidebar remains hidden on analytics below the large breakpoint until the responsive sidebar phase.
 
 The selected-source toolbar separates Back from Change source. Back restores only the active source browser without showing the segmented selector; project search, client filter and pagination are controlled by the parent workspace and survive browser unmounting. Change source restores the segmented selector. This is local UI state, not browser-history routing.
+
+## Admin application shell
+
+`src/routes/_admin.tsx` is a pathless parent for admin pages. `src/components/layouts/AdminLayout.tsx` renders the sidebar and scrollable route outlet once, retains the existing role policy, and resets workspace scrolling on pathname changes. Admin route files live under `src/routes/_admin/`; public URLs, login, and client portal routes remain unchanged. Page loading and error content belongs inside the shared shell. The desktop sidebar is now collapsible without remounting the outlet or sidebar; its controlled preference lives in the shared shell and is stored locally under `ipac-admin-sidebar`. The sidebar animates its width and label visibility using Motion, keeps icon actions and accessible names available when collapsed, and respects reduced motion. The mobile drawer and responsive layout polish remain separate follow-up changes.
+
+The layout regression tests in `src/components/layouts/AdminLayout.test.tsx` use a memory router and mocked authentication to verify sidebar/workspace persistence, scroll reset, collapse/expand behavior, preference restoration, resilient storage access, access redirects, and separation from login and portal routes. Run them with `npm test -- src/components/layouts/AdminLayout.test.tsx`; regenerate the route tree through the normal Vite build when route files change.

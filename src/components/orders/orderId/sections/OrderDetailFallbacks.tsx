@@ -1,20 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, XCircle } from "lucide-react";
-import { Sidebar } from "../../../Sidebar";
 
-/** Skeleton layout shown while auth/order are loading (also used as Suspense fallback content). */
+/** Skeleton shown inside the shared admin workspace while an order loads. */
 export function OrderDetailSkeleton() {
-	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto">
-				<OrderDetailSkeletonBody />
-			</main>
-		</div>
-	);
+	return <OrderDetailSkeletonBody />;
 }
 
-/** Inner skeleton body without the Sidebar wrapper (for Suspense fallback). */
+/** Skeleton body reused by the Suspense fallback. */
 export function OrderDetailSkeletonBody() {
 	return (
 		<div className="p-6">
@@ -38,9 +30,8 @@ export function OrderDetailSkeletonBody() {
 /** Error state when the order doesn't exist or failed to load. */
 export function OrderNotFound({ error }: { error: unknown }) {
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto">
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+			<div className="min-w-0 flex-1">
 				<div className="p-6">
 					<div className="flex items-center gap-4 mb-6">
 						<Link to="/orders" className="p-2 hover:bg-neutral-100 rounded-lg">
@@ -66,7 +57,7 @@ export function OrderNotFound({ error }: { error: unknown }) {
 						</Link>
 					</div>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }

@@ -9,78 +9,43 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AnalyticsRouteImport } from './routes/analytics'
-import { Route as AnalyticsIndexRouteImport } from './routes/analytics/index'
-import { Route as AnalyticsCostComparisonIndexRouteImport } from './routes/analytics/cost-comparison/index'
-import { Route as UsersRouteImport } from './routes/users'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as RequestsRouteImport } from './routes/requests'
-import { Route as ReportsRouteImport } from './routes/reports'
-import { Route as OrdersRouteImport } from './routes/orders'
-import { Route as MyOrdersRouteImport } from './routes/my-orders'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as InventoryDuplicatesRouteImport } from './routes/inventory-duplicates'
-import { Route as InventoryRouteImport } from './routes/inventory'
-import { Route as DataImportRouteImport } from './routes/data-import'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as ClientsRouteImport } from './routes/clients'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/_admin'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AdminAnalyticsRouteImport } from './routes/_admin/analytics'
+import { Route as AdminClientsRouteImport } from './routes/_admin/clients'
+import { Route as AdminDashboardRouteImport } from './routes/_admin/dashboard'
+import { Route as AdminDataImportRouteImport } from './routes/_admin/data-import'
+import { Route as AdminInventoryRouteImport } from './routes/_admin/inventory'
+import { Route as AdminInventoryDuplicatesRouteImport } from './routes/_admin/inventory-duplicates'
+import { Route as AdminMyOrdersRouteImport } from './routes/_admin/my-orders'
+import { Route as AdminOrdersRouteImport } from './routes/_admin/orders'
+import { Route as AdminReportsRouteImport } from './routes/_admin/reports'
+import { Route as AdminRequestsRouteImport } from './routes/_admin/requests'
+import { Route as AdminSettingsRouteImport } from './routes/_admin/settings'
+import { Route as AdminUsersRouteImport } from './routes/_admin/users'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
-import { Route as OrdersIndexRouteImport } from './routes/orders/index'
-import { Route as MyOrdersIndexRouteImport } from './routes/my-orders/index'
-import { Route as ClientsIndexRouteImport } from './routes/clients/index'
 import { Route as PortalLoginRouteImport } from './routes/portal/login'
-import { Route as OrdersOrderIdRouteImport } from './routes/orders/$orderId'
-import { Route as MyOrdersOrderIdRouteImport } from './routes/my-orders/$orderId'
-import { Route as ClientsClientIdRouteImport } from './routes/clients/$clientId'
+import { Route as AdminAnalyticsIndexRouteImport } from './routes/_admin/analytics/index'
+import { Route as AdminClientsIndexRouteImport } from './routes/_admin/clients/index'
+import { Route as AdminClientsClientIdRouteImport } from './routes/_admin/clients/$clientId'
+import { Route as AdminMyOrdersIndexRouteImport } from './routes/_admin/my-orders/index'
+import { Route as AdminMyOrdersOrderIdRouteImport } from './routes/_admin/my-orders/$orderId'
+import { Route as AdminOrdersIndexRouteImport } from './routes/_admin/orders/index'
+import { Route as AdminOrdersOrderIdRouteImport } from './routes/_admin/orders/$orderId'
+import { Route as PortalItemIdRouteImport } from './routes/portal/item/$id'
+import { Route as PortalPackageIdRouteImport } from './routes/portal/package/$id'
 import { Route as PortalProjectsIndexRouteImport } from './routes/portal/projects/index'
 import { Route as PortalScanTokenRouteImport } from './routes/portal/scan/$token'
-import { Route as PortalPackageIdRouteImport } from './routes/portal/package/$id'
-import { Route as PortalItemIdRouteImport } from './routes/portal/item/$id'
+import { Route as AdminAnalyticsCostComparisonIndexRouteImport } from './routes/_admin/analytics/cost-comparison/index'
 
-const AnalyticsRoute = AnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AnalyticsIndexRoute = AnalyticsIndexRouteImport.update({
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AnalyticsRoute,
-} as any)
-const AnalyticsCostComparisonIndexRoute = AnalyticsCostComparisonIndexRouteImport.update({
-  id: '/cost-comparison/',
-  path: '/cost-comparison/',
-  getParentRoute: () => AnalyticsRoute,
-} as any)
-const UsersRoute = UsersRouteImport.update({
-  id: '/users',
-  path: '/users',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RequestsRoute = RequestsRouteImport.update({
-  id: '/requests',
-  path: '/requests',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReportsRoute = ReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrdersRoute = OrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MyOrdersRoute = MyOrdersRouteImport.update({
-  id: '/my-orders',
-  path: '/my-orders',
+const AdminRoute = AdminRouteImport.update({
+  id: '/_admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -88,75 +53,121 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const InventoryDuplicatesRoute = InventoryDuplicatesRouteImport.update({
-  id: '/inventory-duplicates',
-  path: '/inventory-duplicates',
-  getParentRoute: () => rootRouteImport,
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
 } as any)
-const InventoryRoute = InventoryRouteImport.update({
-  id: '/inventory',
-  path: '/inventory',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DataImportRoute = DataImportRouteImport.update({
-  id: '/data-import',
-  path: '/data-import',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClientsRoute = ClientsRouteImport.update({
+const AdminClientsRoute = AdminClientsRouteImport.update({
   id: '/clients',
   path: '/clients',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AdminRoute,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDataImportRoute = AdminDataImportRouteImport.update({
+  id: '/data-import',
+  path: '/data-import',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInventoryRoute = AdminInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInventoryDuplicatesRoute =
+  AdminInventoryDuplicatesRouteImport.update({
+    id: '/inventory-duplicates',
+    path: '/inventory-duplicates',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminMyOrdersRoute = AdminMyOrdersRouteImport.update({
+  id: '/my-orders',
+  path: '/my-orders',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRequestsRoute = AdminRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
 } as any)
 const PortalIndexRoute = PortalIndexRouteImport.update({
   id: '/portal/',
   path: '/portal/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrdersIndexRoute = OrdersIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => OrdersRoute,
-} as any)
-const MyOrdersIndexRoute = MyOrdersIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => MyOrdersRoute,
-} as any)
-const ClientsIndexRoute = ClientsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ClientsRoute,
-} as any)
 const PortalLoginRoute = PortalLoginRouteImport.update({
   id: '/portal/login',
   path: '/portal/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
-  id: '/$orderId',
-  path: '/$orderId',
-  getParentRoute: () => OrdersRoute,
+const AdminAnalyticsIndexRoute = AdminAnalyticsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAnalyticsRoute,
 } as any)
-const MyOrdersOrderIdRoute = MyOrdersOrderIdRouteImport.update({
-  id: '/$orderId',
-  path: '/$orderId',
-  getParentRoute: () => MyOrdersRoute,
+const AdminClientsIndexRoute = AdminClientsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminClientsRoute,
 } as any)
-const ClientsClientIdRoute = ClientsClientIdRouteImport.update({
+const AdminClientsClientIdRoute = AdminClientsClientIdRouteImport.update({
   id: '/$clientId',
   path: '/$clientId',
-  getParentRoute: () => ClientsRoute,
+  getParentRoute: () => AdminClientsRoute,
+} as any)
+const AdminMyOrdersIndexRoute = AdminMyOrdersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminMyOrdersRoute,
+} as any)
+const AdminMyOrdersOrderIdRoute = AdminMyOrdersOrderIdRouteImport.update({
+  id: '/$orderId',
+  path: '/$orderId',
+  getParentRoute: () => AdminMyOrdersRoute,
+} as any)
+const AdminOrdersIndexRoute = AdminOrdersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminOrdersRoute,
+} as any)
+const AdminOrdersOrderIdRoute = AdminOrdersOrderIdRouteImport.update({
+  id: '/$orderId',
+  path: '/$orderId',
+  getParentRoute: () => AdminOrdersRoute,
+} as any)
+const PortalItemIdRoute = PortalItemIdRouteImport.update({
+  id: '/portal/item/$id',
+  path: '/portal/item/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalPackageIdRoute = PortalPackageIdRouteImport.update({
+  id: '/portal/package/$id',
+  path: '/portal/package/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PortalProjectsIndexRoute = PortalProjectsIndexRouteImport.update({
   id: '/portal/projects/',
@@ -168,208 +179,195 @@ const PortalScanTokenRoute = PortalScanTokenRouteImport.update({
   path: '/portal/scan/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortalPackageIdRoute = PortalPackageIdRouteImport.update({
-  id: '/portal/package/$id',
-  path: '/portal/package/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PortalItemIdRoute = PortalItemIdRouteImport.update({
-  id: '/portal/item/$id',
-  path: '/portal/item/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AdminAnalyticsCostComparisonIndexRoute =
+  AdminAnalyticsCostComparisonIndexRouteImport.update({
+    id: '/cost-comparison/',
+    path: '/cost-comparison/',
+    getParentRoute: () => AdminAnalyticsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/analytics': typeof AnalyticsRouteWithChildren
-  '/analytics/': typeof AnalyticsIndexRoute
-  '/analytics/cost-comparison/': typeof AnalyticsCostComparisonIndexRoute
   '/': typeof IndexRoute
-  '/clients': typeof ClientsRouteWithChildren
-  '/dashboard': typeof DashboardRoute
-  '/data-import': typeof DataImportRoute
-  '/inventory': typeof InventoryRoute
-  '/inventory-duplicates': typeof InventoryDuplicatesRoute
   '/login': typeof LoginRoute
-  '/my-orders': typeof MyOrdersRouteWithChildren
-  '/orders': typeof OrdersRouteWithChildren
-  '/reports': typeof ReportsRoute
-  '/requests': typeof RequestsRoute
-  '/settings': typeof SettingsRoute
-  '/users': typeof UsersRoute
-  '/clients/$clientId': typeof ClientsClientIdRoute
-  '/my-orders/$orderId': typeof MyOrdersOrderIdRoute
-  '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/analytics': typeof AdminAnalyticsRouteWithChildren
+  '/clients': typeof AdminClientsRouteWithChildren
+  '/dashboard': typeof AdminDashboardRoute
+  '/data-import': typeof AdminDataImportRoute
+  '/inventory': typeof AdminInventoryRoute
+  '/inventory-duplicates': typeof AdminInventoryDuplicatesRoute
+  '/my-orders': typeof AdminMyOrdersRouteWithChildren
+  '/orders': typeof AdminOrdersRouteWithChildren
+  '/reports': typeof AdminReportsRoute
+  '/requests': typeof AdminRequestsRoute
+  '/settings': typeof AdminSettingsRoute
+  '/users': typeof AdminUsersRoute
   '/portal/login': typeof PortalLoginRoute
-  '/clients/': typeof ClientsIndexRoute
-  '/my-orders/': typeof MyOrdersIndexRoute
-  '/orders/': typeof OrdersIndexRoute
   '/portal/': typeof PortalIndexRoute
+  '/clients/$clientId': typeof AdminClientsClientIdRoute
+  '/my-orders/$orderId': typeof AdminMyOrdersOrderIdRoute
+  '/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/portal/item/$id': typeof PortalItemIdRoute
   '/portal/package/$id': typeof PortalPackageIdRoute
   '/portal/scan/$token': typeof PortalScanTokenRoute
+  '/analytics/': typeof AdminAnalyticsIndexRoute
+  '/clients/': typeof AdminClientsIndexRoute
+  '/my-orders/': typeof AdminMyOrdersIndexRoute
+  '/orders/': typeof AdminOrdersIndexRoute
   '/portal/projects/': typeof PortalProjectsIndexRoute
+  '/analytics/cost-comparison/': typeof AdminAnalyticsCostComparisonIndexRoute
 }
 export interface FileRoutesByTo {
-  '/analytics': typeof AnalyticsIndexRoute
-  '/analytics/cost-comparison': typeof AnalyticsCostComparisonIndexRoute
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
-  '/data-import': typeof DataImportRoute
-  '/inventory': typeof InventoryRoute
-  '/inventory-duplicates': typeof InventoryDuplicatesRoute
   '/login': typeof LoginRoute
-  '/reports': typeof ReportsRoute
-  '/requests': typeof RequestsRoute
-  '/settings': typeof SettingsRoute
-  '/users': typeof UsersRoute
-  '/clients/$clientId': typeof ClientsClientIdRoute
-  '/my-orders/$orderId': typeof MyOrdersOrderIdRoute
-  '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/dashboard': typeof AdminDashboardRoute
+  '/data-import': typeof AdminDataImportRoute
+  '/inventory': typeof AdminInventoryRoute
+  '/inventory-duplicates': typeof AdminInventoryDuplicatesRoute
+  '/reports': typeof AdminReportsRoute
+  '/requests': typeof AdminRequestsRoute
+  '/settings': typeof AdminSettingsRoute
+  '/users': typeof AdminUsersRoute
   '/portal/login': typeof PortalLoginRoute
-  '/clients': typeof ClientsIndexRoute
-  '/my-orders': typeof MyOrdersIndexRoute
-  '/orders': typeof OrdersIndexRoute
   '/portal': typeof PortalIndexRoute
+  '/clients/$clientId': typeof AdminClientsClientIdRoute
+  '/my-orders/$orderId': typeof AdminMyOrdersOrderIdRoute
+  '/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/portal/item/$id': typeof PortalItemIdRoute
   '/portal/package/$id': typeof PortalPackageIdRoute
   '/portal/scan/$token': typeof PortalScanTokenRoute
+  '/analytics': typeof AdminAnalyticsIndexRoute
+  '/clients': typeof AdminClientsIndexRoute
+  '/my-orders': typeof AdminMyOrdersIndexRoute
+  '/orders': typeof AdminOrdersIndexRoute
   '/portal/projects': typeof PortalProjectsIndexRoute
+  '/analytics/cost-comparison': typeof AdminAnalyticsCostComparisonIndexRoute
 }
 export interface FileRoutesById {
-  '/analytics': typeof AnalyticsRouteWithChildren
-  '/analytics/': typeof AnalyticsIndexRoute
-  '/analytics/cost-comparison/': typeof AnalyticsCostComparisonIndexRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/clients': typeof ClientsRouteWithChildren
-  '/dashboard': typeof DashboardRoute
-  '/data-import': typeof DataImportRoute
-  '/inventory': typeof InventoryRoute
-  '/inventory-duplicates': typeof InventoryDuplicatesRoute
+  '/_admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
-  '/my-orders': typeof MyOrdersRouteWithChildren
-  '/orders': typeof OrdersRouteWithChildren
-  '/reports': typeof ReportsRoute
-  '/requests': typeof RequestsRoute
-  '/settings': typeof SettingsRoute
-  '/users': typeof UsersRoute
-  '/clients/$clientId': typeof ClientsClientIdRoute
-  '/my-orders/$orderId': typeof MyOrdersOrderIdRoute
-  '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/_admin/analytics': typeof AdminAnalyticsRouteWithChildren
+  '/_admin/clients': typeof AdminClientsRouteWithChildren
+  '/_admin/dashboard': typeof AdminDashboardRoute
+  '/_admin/data-import': typeof AdminDataImportRoute
+  '/_admin/inventory': typeof AdminInventoryRoute
+  '/_admin/inventory-duplicates': typeof AdminInventoryDuplicatesRoute
+  '/_admin/my-orders': typeof AdminMyOrdersRouteWithChildren
+  '/_admin/orders': typeof AdminOrdersRouteWithChildren
+  '/_admin/reports': typeof AdminReportsRoute
+  '/_admin/requests': typeof AdminRequestsRoute
+  '/_admin/settings': typeof AdminSettingsRoute
+  '/_admin/users': typeof AdminUsersRoute
   '/portal/login': typeof PortalLoginRoute
-  '/clients/': typeof ClientsIndexRoute
-  '/my-orders/': typeof MyOrdersIndexRoute
-  '/orders/': typeof OrdersIndexRoute
   '/portal/': typeof PortalIndexRoute
+  '/_admin/clients/$clientId': typeof AdminClientsClientIdRoute
+  '/_admin/my-orders/$orderId': typeof AdminMyOrdersOrderIdRoute
+  '/_admin/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/portal/item/$id': typeof PortalItemIdRoute
   '/portal/package/$id': typeof PortalPackageIdRoute
   '/portal/scan/$token': typeof PortalScanTokenRoute
+  '/_admin/analytics/': typeof AdminAnalyticsIndexRoute
+  '/_admin/clients/': typeof AdminClientsIndexRoute
+  '/_admin/my-orders/': typeof AdminMyOrdersIndexRoute
+  '/_admin/orders/': typeof AdminOrdersIndexRoute
   '/portal/projects/': typeof PortalProjectsIndexRoute
+  '/_admin/analytics/cost-comparison/': typeof AdminAnalyticsCostComparisonIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/analytics'
-    | '/analytics/'
-    | '/analytics/cost-comparison/'
     | '/'
+    | '/login'
+    | '/analytics'
     | '/clients'
     | '/dashboard'
     | '/data-import'
     | '/inventory'
     | '/inventory-duplicates'
-    | '/login'
     | '/my-orders'
     | '/orders'
     | '/reports'
     | '/requests'
     | '/settings'
     | '/users'
+    | '/portal/login'
+    | '/portal/'
     | '/clients/$clientId'
     | '/my-orders/$orderId'
     | '/orders/$orderId'
-    | '/portal/login'
-    | '/clients/'
-    | '/my-orders/'
-    | '/orders/'
-    | '/portal/'
     | '/portal/item/$id'
     | '/portal/package/$id'
     | '/portal/scan/$token'
+    | '/analytics/'
+    | '/clients/'
+    | '/my-orders/'
+    | '/orders/'
     | '/portal/projects/'
+    | '/analytics/cost-comparison/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/analytics'
-    | '/analytics/cost-comparison'
     | '/'
+    | '/login'
     | '/dashboard'
     | '/data-import'
     | '/inventory'
     | '/inventory-duplicates'
-    | '/login'
     | '/reports'
     | '/requests'
     | '/settings'
     | '/users'
+    | '/portal/login'
+    | '/portal'
     | '/clients/$clientId'
     | '/my-orders/$orderId'
     | '/orders/$orderId'
-    | '/portal/login'
-    | '/clients'
-    | '/my-orders'
-    | '/orders'
-    | '/portal'
     | '/portal/item/$id'
     | '/portal/package/$id'
     | '/portal/scan/$token'
-    | '/portal/projects'
-  id:
     | '/analytics'
-    | '/analytics/'
-    | '/analytics/cost-comparison/'
+    | '/clients'
+    | '/my-orders'
+    | '/orders'
+    | '/portal/projects'
+    | '/analytics/cost-comparison'
+  id:
     | '__root__'
     | '/'
-    | '/clients'
-    | '/dashboard'
-    | '/data-import'
-    | '/inventory'
-    | '/inventory-duplicates'
+    | '/_admin'
     | '/login'
-    | '/my-orders'
-    | '/orders'
-    | '/reports'
-    | '/requests'
-    | '/settings'
-    | '/users'
-    | '/clients/$clientId'
-    | '/my-orders/$orderId'
-    | '/orders/$orderId'
+    | '/_admin/analytics'
+    | '/_admin/clients'
+    | '/_admin/dashboard'
+    | '/_admin/data-import'
+    | '/_admin/inventory'
+    | '/_admin/inventory-duplicates'
+    | '/_admin/my-orders'
+    | '/_admin/orders'
+    | '/_admin/reports'
+    | '/_admin/requests'
+    | '/_admin/settings'
+    | '/_admin/users'
     | '/portal/login'
-    | '/clients/'
-    | '/my-orders/'
-    | '/orders/'
     | '/portal/'
+    | '/_admin/clients/$clientId'
+    | '/_admin/my-orders/$orderId'
+    | '/_admin/orders/$orderId'
     | '/portal/item/$id'
     | '/portal/package/$id'
     | '/portal/scan/$token'
+    | '/_admin/analytics/'
+    | '/_admin/clients/'
+    | '/_admin/my-orders/'
+    | '/_admin/orders/'
     | '/portal/projects/'
+    | '/_admin/analytics/cost-comparison/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AnalyticsRoute: typeof AnalyticsRouteWithChildren
   IndexRoute: typeof IndexRoute
-  ClientsRoute: typeof ClientsRouteWithChildren
-  DashboardRoute: typeof DashboardRoute
-  DataImportRoute: typeof DataImportRoute
-  InventoryRoute: typeof InventoryRoute
-  InventoryDuplicatesRoute: typeof InventoryDuplicatesRoute
+  AdminRoute: typeof AdminRouteWithChildren
   LoginRoute: typeof LoginRoute
-  MyOrdersRoute: typeof MyOrdersRouteWithChildren
-  OrdersRoute: typeof OrdersRouteWithChildren
-  ReportsRoute: typeof ReportsRoute
-  RequestsRoute: typeof RequestsRoute
-  SettingsRoute: typeof SettingsRoute
-  UsersRoute: typeof UsersRoute
   PortalLoginRoute: typeof PortalLoginRoute
   PortalIndexRoute: typeof PortalIndexRoute
   PortalItemIdRoute: typeof PortalItemIdRoute
@@ -380,67 +378,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/analytics': {
-      id: '/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AnalyticsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/analytics/': {
+    '/': {
       id: '/'
       path: '/'
-      fullPath: '/analytics/'
-      preLoaderRoute: typeof AnalyticsIndexRouteImport
-      parentRoute: typeof AnalyticsRoute
-    }
-    '/analytics/cost-comparison/': {
-      id: '/cost-comparison/'
-      path: '/cost-comparison'
-      fullPath: '/analytics/cost-comparison/'
-      preLoaderRoute: typeof AnalyticsCostComparisonIndexRouteImport
-      parentRoute: typeof AnalyticsRoute
-    }
-    '/users': {
-      id: '/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof UsersRouteImport
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/requests': {
-      id: '/requests'
-      path: '/requests'
-      fullPath: '/requests'
-      preLoaderRoute: typeof RequestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reports': {
-      id: '/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof ReportsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/orders': {
-      id: '/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof OrdersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/my-orders': {
-      id: '/my-orders'
-      path: '/my-orders'
-      fullPath: '/my-orders'
-      preLoaderRoute: typeof MyOrdersRouteImport
+    '/_admin': {
+      id: '/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -450,47 +399,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/inventory-duplicates': {
-      id: '/inventory-duplicates'
-      path: '/inventory-duplicates'
-      fullPath: '/inventory-duplicates'
-      preLoaderRoute: typeof InventoryDuplicatesRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_admin/analytics': {
+      id: '/_admin/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/inventory': {
-      id: '/inventory'
-      path: '/inventory'
-      fullPath: '/inventory'
-      preLoaderRoute: typeof InventoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/data-import': {
-      id: '/data-import'
-      path: '/data-import'
-      fullPath: '/data-import'
-      preLoaderRoute: typeof DataImportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/clients': {
-      id: '/clients'
+    '/_admin/clients': {
+      id: '/_admin/clients'
       path: '/clients'
       fullPath: '/clients'
-      preLoaderRoute: typeof ClientsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AdminClientsRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_admin/dashboard': {
+      id: '/_admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/data-import': {
+      id: '/_admin/data-import'
+      path: '/data-import'
+      fullPath: '/data-import'
+      preLoaderRoute: typeof AdminDataImportRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/inventory': {
+      id: '/_admin/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof AdminInventoryRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/inventory-duplicates': {
+      id: '/_admin/inventory-duplicates'
+      path: '/inventory-duplicates'
+      fullPath: '/inventory-duplicates'
+      preLoaderRoute: typeof AdminInventoryDuplicatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/my-orders': {
+      id: '/_admin/my-orders'
+      path: '/my-orders'
+      fullPath: '/my-orders'
+      preLoaderRoute: typeof AdminMyOrdersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/orders': {
+      id: '/_admin/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/reports': {
+      id: '/_admin/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/requests': {
+      id: '/_admin/requests'
+      path: '/requests'
+      fullPath: '/requests'
+      preLoaderRoute: typeof AdminRequestsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/settings': {
+      id: '/_admin/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/users': {
+      id: '/_admin/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/portal/': {
       id: '/portal/'
@@ -499,27 +490,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/orders/': {
-      id: '/orders/'
-      path: '/'
-      fullPath: '/orders/'
-      preLoaderRoute: typeof OrdersIndexRouteImport
-      parentRoute: typeof OrdersRoute
-    }
-    '/my-orders/': {
-      id: '/my-orders/'
-      path: '/'
-      fullPath: '/my-orders/'
-      preLoaderRoute: typeof MyOrdersIndexRouteImport
-      parentRoute: typeof MyOrdersRoute
-    }
-    '/clients/': {
-      id: '/clients/'
-      path: '/'
-      fullPath: '/clients/'
-      preLoaderRoute: typeof ClientsIndexRouteImport
-      parentRoute: typeof ClientsRoute
-    }
     '/portal/login': {
       id: '/portal/login'
       path: '/portal/login'
@@ -527,26 +497,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/orders/$orderId': {
-      id: '/orders/$orderId'
-      path: '/$orderId'
-      fullPath: '/orders/$orderId'
-      preLoaderRoute: typeof OrdersOrderIdRouteImport
-      parentRoute: typeof OrdersRoute
+    '/_admin/analytics/': {
+      id: '/_admin/analytics/'
+      path: '/'
+      fullPath: '/analytics/'
+      preLoaderRoute: typeof AdminAnalyticsIndexRouteImport
+      parentRoute: typeof AdminAnalyticsRoute
     }
-    '/my-orders/$orderId': {
-      id: '/my-orders/$orderId'
-      path: '/$orderId'
-      fullPath: '/my-orders/$orderId'
-      preLoaderRoute: typeof MyOrdersOrderIdRouteImport
-      parentRoute: typeof MyOrdersRoute
+    '/_admin/clients/': {
+      id: '/_admin/clients/'
+      path: '/'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof AdminClientsIndexRouteImport
+      parentRoute: typeof AdminClientsRoute
     }
-    '/clients/$clientId': {
-      id: '/clients/$clientId'
+    '/_admin/clients/$clientId': {
+      id: '/_admin/clients/$clientId'
       path: '/$clientId'
       fullPath: '/clients/$clientId'
-      preLoaderRoute: typeof ClientsClientIdRouteImport
-      parentRoute: typeof ClientsRoute
+      preLoaderRoute: typeof AdminClientsClientIdRouteImport
+      parentRoute: typeof AdminClientsRoute
+    }
+    '/_admin/my-orders/': {
+      id: '/_admin/my-orders/'
+      path: '/'
+      fullPath: '/my-orders/'
+      preLoaderRoute: typeof AdminMyOrdersIndexRouteImport
+      parentRoute: typeof AdminMyOrdersRoute
+    }
+    '/_admin/my-orders/$orderId': {
+      id: '/_admin/my-orders/$orderId'
+      path: '/$orderId'
+      fullPath: '/my-orders/$orderId'
+      preLoaderRoute: typeof AdminMyOrdersOrderIdRouteImport
+      parentRoute: typeof AdminMyOrdersRoute
+    }
+    '/_admin/orders/': {
+      id: '/_admin/orders/'
+      path: '/'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof AdminOrdersIndexRouteImport
+      parentRoute: typeof AdminOrdersRoute
+    }
+    '/_admin/orders/$orderId': {
+      id: '/_admin/orders/$orderId'
+      path: '/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof AdminOrdersOrderIdRouteImport
+      parentRoute: typeof AdminOrdersRoute
+    }
+    '/portal/item/$id': {
+      id: '/portal/item/$id'
+      path: '/portal/item/$id'
+      fullPath: '/portal/item/$id'
+      preLoaderRoute: typeof PortalItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/package/$id': {
+      id: '/portal/package/$id'
+      path: '/portal/package/$id'
+      fullPath: '/portal/package/$id'
+      preLoaderRoute: typeof PortalPackageIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/portal/projects/': {
       id: '/portal/projects/'
@@ -562,88 +574,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalScanTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portal/package/$id': {
-      id: '/portal/package/$id'
-      path: '/portal/package/$id'
-      fullPath: '/portal/package/$id'
-      preLoaderRoute: typeof PortalPackageIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal/item/$id': {
-      id: '/portal/item/$id'
-      path: '/portal/item/$id'
-      fullPath: '/portal/item/$id'
-      preLoaderRoute: typeof PortalItemIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_admin/analytics/cost-comparison/': {
+      id: '/_admin/analytics/cost-comparison/'
+      path: '/cost-comparison'
+      fullPath: '/analytics/cost-comparison/'
+      preLoaderRoute: typeof AdminAnalyticsCostComparisonIndexRouteImport
+      parentRoute: typeof AdminAnalyticsRoute
     }
   }
 }
 
-interface ClientsRouteChildren {
-  ClientsClientIdRoute: typeof ClientsClientIdRoute
-  ClientsIndexRoute: typeof ClientsIndexRoute
+interface AdminAnalyticsRouteChildren {
+  AdminAnalyticsIndexRoute: typeof AdminAnalyticsIndexRoute
+  AdminAnalyticsCostComparisonIndexRoute: typeof AdminAnalyticsCostComparisonIndexRoute
 }
 
-const ClientsRouteChildren: ClientsRouteChildren = {
-  ClientsClientIdRoute: ClientsClientIdRoute,
-  ClientsIndexRoute: ClientsIndexRoute,
+const AdminAnalyticsRouteChildren: AdminAnalyticsRouteChildren = {
+  AdminAnalyticsIndexRoute: AdminAnalyticsIndexRoute,
+  AdminAnalyticsCostComparisonIndexRoute:
+    AdminAnalyticsCostComparisonIndexRoute,
 }
 
-const ClientsRouteWithChildren =
-  ClientsRoute._addFileChildren(ClientsRouteChildren)
-
-interface MyOrdersRouteChildren {
-  MyOrdersOrderIdRoute: typeof MyOrdersOrderIdRoute
-  MyOrdersIndexRoute: typeof MyOrdersIndexRoute
-}
-
-const MyOrdersRouteChildren: MyOrdersRouteChildren = {
-  MyOrdersOrderIdRoute: MyOrdersOrderIdRoute,
-  MyOrdersIndexRoute: MyOrdersIndexRoute,
-}
-
-const MyOrdersRouteWithChildren = MyOrdersRoute._addFileChildren(
-  MyOrdersRouteChildren,
+const AdminAnalyticsRouteWithChildren = AdminAnalyticsRoute._addFileChildren(
+  AdminAnalyticsRouteChildren,
 )
 
-interface OrdersRouteChildren {
-  OrdersOrderIdRoute: typeof OrdersOrderIdRoute
-  OrdersIndexRoute: typeof OrdersIndexRoute
+interface AdminClientsRouteChildren {
+  AdminClientsClientIdRoute: typeof AdminClientsClientIdRoute
+  AdminClientsIndexRoute: typeof AdminClientsIndexRoute
 }
 
-const OrdersRouteChildren: OrdersRouteChildren = {
-  OrdersOrderIdRoute: OrdersOrderIdRoute,
-  OrdersIndexRoute: OrdersIndexRoute,
+const AdminClientsRouteChildren: AdminClientsRouteChildren = {
+  AdminClientsClientIdRoute: AdminClientsClientIdRoute,
+  AdminClientsIndexRoute: AdminClientsIndexRoute,
 }
 
-const OrdersRouteWithChildren =
-  OrdersRoute._addFileChildren(OrdersRouteChildren)
+const AdminClientsRouteWithChildren = AdminClientsRoute._addFileChildren(
+  AdminClientsRouteChildren,
+)
 
-interface AnalyticsRouteChildren {
-  AnalyticsIndexRoute: typeof AnalyticsIndexRoute
-  AnalyticsCostComparisonIndexRoute: typeof AnalyticsCostComparisonIndexRoute
+interface AdminMyOrdersRouteChildren {
+  AdminMyOrdersOrderIdRoute: typeof AdminMyOrdersOrderIdRoute
+  AdminMyOrdersIndexRoute: typeof AdminMyOrdersIndexRoute
 }
-const AnalyticsRouteChildren: AnalyticsRouteChildren = {
-  AnalyticsIndexRoute: AnalyticsIndexRoute,
-  AnalyticsCostComparisonIndexRoute: AnalyticsCostComparisonIndexRoute,
+
+const AdminMyOrdersRouteChildren: AdminMyOrdersRouteChildren = {
+  AdminMyOrdersOrderIdRoute: AdminMyOrdersOrderIdRoute,
+  AdminMyOrdersIndexRoute: AdminMyOrdersIndexRoute,
 }
-const AnalyticsRouteWithChildren = AnalyticsRoute._addFileChildren(AnalyticsRouteChildren)
+
+const AdminMyOrdersRouteWithChildren = AdminMyOrdersRoute._addFileChildren(
+  AdminMyOrdersRouteChildren,
+)
+
+interface AdminOrdersRouteChildren {
+  AdminOrdersOrderIdRoute: typeof AdminOrdersOrderIdRoute
+  AdminOrdersIndexRoute: typeof AdminOrdersIndexRoute
+}
+
+const AdminOrdersRouteChildren: AdminOrdersRouteChildren = {
+  AdminOrdersOrderIdRoute: AdminOrdersOrderIdRoute,
+  AdminOrdersIndexRoute: AdminOrdersIndexRoute,
+}
+
+const AdminOrdersRouteWithChildren = AdminOrdersRoute._addFileChildren(
+  AdminOrdersRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminAnalyticsRoute: typeof AdminAnalyticsRouteWithChildren
+  AdminClientsRoute: typeof AdminClientsRouteWithChildren
+  AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminDataImportRoute: typeof AdminDataImportRoute
+  AdminInventoryRoute: typeof AdminInventoryRoute
+  AdminInventoryDuplicatesRoute: typeof AdminInventoryDuplicatesRoute
+  AdminMyOrdersRoute: typeof AdminMyOrdersRouteWithChildren
+  AdminOrdersRoute: typeof AdminOrdersRouteWithChildren
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminRequestsRoute: typeof AdminRequestsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAnalyticsRoute: AdminAnalyticsRouteWithChildren,
+  AdminClientsRoute: AdminClientsRouteWithChildren,
+  AdminDashboardRoute: AdminDashboardRoute,
+  AdminDataImportRoute: AdminDataImportRoute,
+  AdminInventoryRoute: AdminInventoryRoute,
+  AdminInventoryDuplicatesRoute: AdminInventoryDuplicatesRoute,
+  AdminMyOrdersRoute: AdminMyOrdersRouteWithChildren,
+  AdminOrdersRoute: AdminOrdersRouteWithChildren,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminRequestsRoute: AdminRequestsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  AnalyticsRoute: AnalyticsRouteWithChildren,
   IndexRoute: IndexRoute,
-  ClientsRoute: ClientsRouteWithChildren,
-  DashboardRoute: DashboardRoute,
-  DataImportRoute: DataImportRoute,
-  InventoryRoute: InventoryRoute,
-  InventoryDuplicatesRoute: InventoryDuplicatesRoute,
+  AdminRoute: AdminRouteWithChildren,
   LoginRoute: LoginRoute,
-  MyOrdersRoute: MyOrdersRouteWithChildren,
-  OrdersRoute: OrdersRouteWithChildren,
-  ReportsRoute: ReportsRoute,
-  RequestsRoute: RequestsRoute,
-  SettingsRoute: SettingsRoute,
-  UsersRoute: UsersRoute,
   PortalLoginRoute: PortalLoginRoute,
   PortalIndexRoute: PortalIndexRoute,
   PortalItemIdRoute: PortalItemIdRoute,

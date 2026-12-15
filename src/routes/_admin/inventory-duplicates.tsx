@@ -13,14 +13,13 @@ import type {
 	Material,
 	MaterialVariant,
 	Unit,
-} from "../components/inventory/types";
-import { Sidebar } from "../components/Sidebar";
-import { useAuth } from "../hooks/useAuth";
-import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { useRequirePageAccess } from "../hooks/usePageAccess";
-import { supabase } from "../lib/supabase";
+} from "../../components/inventory/types";
+import { useAuth } from "../../hooks/useAuth";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useRequirePageAccess } from "../../hooks/usePageAccess";
+import { supabase } from "../../lib/supabase";
 
-export const Route = createFileRoute("/inventory-duplicates")({
+export const Route = createFileRoute("/_admin/inventory-duplicates")({
 	component: InventoryDuplicatesPage,
 });
 
@@ -47,7 +46,7 @@ class InventoryDuplicatesErrorBoundary extends Component<
 	render() {
 		if (this.state.hasError) {
 			return (
-				<div className="min-h-screen flex items-center justify-center bg-neutral-50 p-6">
+				<div className="min-h-full flex items-center justify-center bg-neutral-50 p-6">
 					<div className="bg-white border border-danger-100 rounded-xl shadow-sm p-6 max-w-lg w-full">
 						<h1 className="text-lg font-semibold text-danger-600">
 							Page failed to load
@@ -421,7 +420,7 @@ function InventoryDuplicatesPage() {
 	if (authLoading) {
 		return (
 			<InventoryDuplicatesErrorBoundary>
-				<div className="min-h-screen flex items-center justify-center bg-neutral-50">
+				<div className="min-h-full flex items-center justify-center bg-neutral-50">
 					<Loader2 className="w-8 h-8 animate-spin text-primary-600" />
 				</div>
 			</InventoryDuplicatesErrorBoundary>
@@ -430,9 +429,8 @@ function InventoryDuplicatesPage() {
 
 	return (
 		<InventoryDuplicatesErrorBoundary>
-			<div className="flex h-screen bg-neutral-50">
-				<Sidebar />
-				<main className="flex-1 overflow-y-auto">
+			<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+				<div className="min-w-0 flex-1">
 					<div className="p-8">
 						<div className="flex items-center justify-between mb-8">
 							<div>
@@ -646,7 +644,7 @@ function InventoryDuplicatesPage() {
 							</div>
 						)}
 					</div>
-				</main>
+				</div>
 
 				{mergeTarget && (
 					<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">

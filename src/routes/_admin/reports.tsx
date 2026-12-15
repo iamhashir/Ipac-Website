@@ -9,12 +9,11 @@ import {
 	Search,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Sidebar } from "../components/Sidebar";
-import { ReportBuilder } from "../features/reports/components/ReportBuilder";
-import { useRequirePageAccess } from "../hooks/usePageAccess";
-import { db, supabase } from "../lib/supabase";
+import { ReportBuilder } from "../../features/reports/components/ReportBuilder";
+import { useRequirePageAccess } from "../../hooks/usePageAccess";
+import { db, supabase } from "../../lib/supabase";
 
-export const Route = createFileRoute("/reports")({
+export const Route = createFileRoute("/_admin/reports")({
 	component: ReportsPage,
 });
 
@@ -208,7 +207,7 @@ function ReportsPage() {
 
 	if (authLoading) {
 		return (
-			<div className="min-h-screen flex items-center justify-center bg-neutral-50">
+			<div className="min-h-full flex items-center justify-center bg-neutral-50">
 				<Loader2 className="w-8 h-8 animate-spin text-primary-600" />
 			</div>
 		);
@@ -224,9 +223,8 @@ function ReportsPage() {
 	}
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
-			<main className="flex-1 overflow-y-auto">
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
+			<div className="min-w-0 flex-1">
 				<div className="p-8 max-w-7xl mx-auto">
 					<div className="flex justify-between items-center mb-8">
 						<div>
@@ -500,7 +498,7 @@ function ReportsPage() {
 						</div>
 					</div>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }

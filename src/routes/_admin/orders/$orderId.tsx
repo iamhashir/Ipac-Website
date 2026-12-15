@@ -21,36 +21,35 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { Suspense } from "react";
-import { MediaGallery } from "../../components/orders/orderId/MediaGallery";
-import { AddItemModal } from "../../components/orders/orderId/modals/AddItemModal";
-import { AddMaterialModal } from "../../components/orders/orderId/modals/AddMaterialModal";
-import { AttendanceCleanerModal } from "../../components/orders/orderId/modals/AttendanceCleanerModal";
-import { EndTaskModal } from "../../components/orders/orderId/modals/EndTaskModal";
-import { GlobalSyncModal } from "../../components/orders/orderId/modals/GlobalSyncModal";
-import { SyncInventoryModal } from "../../components/orders/orderId/modals/SyncInventoryModal";
-import { AllocationsSection } from "../../components/orders/orderId/sections/AllocationsSection";
-import { AttendanceSection } from "../../components/orders/orderId/sections/AttendanceSection";
-import { DangerZone } from "../../components/orders/orderId/sections/DangerZone";
-import { OrderAllocationRequestsSection } from "../../components/orders/orderId/sections/OrderAllocationRequestsSection";
+import { MediaGallery } from "../../../components/orders/orderId/MediaGallery";
+import { AddItemModal } from "../../../components/orders/orderId/modals/AddItemModal";
+import { AddMaterialModal } from "../../../components/orders/orderId/modals/AddMaterialModal";
+import { AttendanceCleanerModal } from "../../../components/orders/orderId/modals/AttendanceCleanerModal";
+import { EndTaskModal } from "../../../components/orders/orderId/modals/EndTaskModal";
+import { GlobalSyncModal } from "../../../components/orders/orderId/modals/GlobalSyncModal";
+import { SyncInventoryModal } from "../../../components/orders/orderId/modals/SyncInventoryModal";
+import { AllocationsSection } from "../../../components/orders/orderId/sections/AllocationsSection";
+import { AttendanceSection } from "../../../components/orders/orderId/sections/AttendanceSection";
+import { DangerZone } from "../../../components/orders/orderId/sections/DangerZone";
+import { OrderAllocationRequestsSection } from "../../../components/orders/orderId/sections/OrderAllocationRequestsSection";
 import {
 	OrderDetailSkeleton,
 	OrderDetailSkeletonBody,
 	OrderNotFound,
-} from "../../components/orders/orderId/sections/OrderDetailFallbacks";
-import { OrderHeader } from "../../components/orders/orderId/sections/OrderHeader";
+} from "../../../components/orders/orderId/sections/OrderDetailFallbacks";
+import { OrderHeader } from "../../../components/orders/orderId/sections/OrderHeader";
 import {
 	ClientInfoCard,
 	OrderDetailsCard,
 	WorkSummaryCard,
-} from "../../components/orders/orderId/sections/OrderSidebarCards";
-import { OrderStatusCard } from "../../components/orders/orderId/sections/OrderStatusCard";
-import { PackageDetailsSection } from "../../components/orders/orderId/sections/PackageDetailsSection";
-import { PackagesTable } from "../../components/orders/orderId/sections/PackagesTable";
-import { TasksSection } from "../../components/orders/orderId/sections/TasksSection";
-import { TeamMembersCard } from "../../components/orders/orderId/sections/TeamMembersCard";
-import { Sidebar } from "../../components/Sidebar";
-import { useAuth } from "../../hooks/useAuth";
-import { useRequirePageAccess } from "../../hooks/usePageAccess";
+} from "../../../components/orders/orderId/sections/OrderSidebarCards";
+import { OrderStatusCard } from "../../../components/orders/orderId/sections/OrderStatusCard";
+import { PackageDetailsSection } from "../../../components/orders/orderId/sections/PackageDetailsSection";
+import { PackagesTable } from "../../../components/orders/orderId/sections/PackagesTable";
+import { TasksSection } from "../../../components/orders/orderId/sections/TasksSection";
+import { TeamMembersCard } from "../../../components/orders/orderId/sections/TeamMembersCard";
+import { useAuth } from "../../../hooks/useAuth";
+import { useRequirePageAccess } from "../../../hooks/usePageAccess";
 
 const ALLOCATION_EDIT_ROLES = [
 	"admin",
@@ -59,7 +58,7 @@ const ALLOCATION_EDIT_ROLES = [
 	"director",
 ];
 
-export const Route = createFileRoute("/orders/$orderId")({
+export const Route = createFileRoute("/_admin/orders/$orderId")({
 	component: OrderDetailPage,
 });
 
@@ -103,16 +102,15 @@ function OrderDetailPage() {
 	}
 
 	return (
-		<div className="flex h-screen bg-neutral-50">
-			<Sidebar />
+		<div className="flex min-h-full min-w-0 flex-col bg-neutral-50">
 			<Suspense
 				fallback={
-					<main className="flex-1 overflow-y-auto">
+					<div className="min-w-0 flex-1">
 						<OrderDetailSkeletonBody />
-					</main>
+					</div>
 				}
 			>
-				<main className="flex-1 overflow-y-auto">
+				<div className="min-w-0 flex-1">
 					<div className="p-6 animate-fade-in">
 						<OrderHeader
 							order={order}
@@ -401,7 +399,7 @@ function OrderDetailPage() {
 							</div>
 						</div>
 					</div>
-				</main>
+				</div>
 			</Suspense>
 
 			<AttendanceCleanerModal
