@@ -1,13 +1,11 @@
 import { ArrowRight, Loader2, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useComparisonProjects } from "../hooks/useComparisonProjects";
-import type { ProjectSummary } from "../types";
+import type { ProjectBrowserState, ProjectSummary } from "../types";
 
-export function ProjectBrowser({ onSelect }: { onSelect: (project: ProjectSummary) => void }) {
+export function ProjectBrowser({ state, onStateChange, onSelect }: { state: ProjectBrowserState; onStateChange: (state: ProjectBrowserState) => void; onSelect: (project: ProjectSummary) => void }) {
 	const { data, isPending, isError, refetch } = useComparisonProjects();
-	const [search, setSearch] = useState("");
-	const [client, setClient] = useState("");
-	const [page, setPage] = useState(0);
+	const { search, client, page } = state;
 	const projects = data ?? [];
 	const clients = useMemo(() => {
 		const byId = new Map<string, string>();
@@ -32,9 +30,9 @@ export function ProjectBrowser({ onSelect }: { onSelect: (project: ProjectSummar
 				<div className="mt-4 flex min-w-0 flex-col gap-3 @lg:flex-row">
 					<div className="relative min-w-0 flex-1">
 						<Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-app-text-muted" aria-hidden="true" />
-						<input type="search" aria-label="Search by project name or reference" placeholder="Search by project name or reference" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} className="h-12 w-full rounded-lg border border-app-border bg-app-input pl-10 pr-3 text-sm text-app-text-strong placeholder:text-app-text-muted focus-visible:outline-2 focus-visible:outline-primary-500" />
+						<input type="search" aria-label="Search by project name or reference" placeholder="Search by project name or reference" value={search} onChange={(event) => onStateChange({ ...state, search: event.target.value, page: 0 })} className="h-12 w-full rounded-lg border border-app-border bg-app-input pl-10 pr-3 text-sm text-app-text-strong placeholder:text-app-text-muted focus-visible:outline-2 focus-visible:outline-primary-500" />
 					</div>
-					<select aria-label="Filter by client" value={client} onChange={(event) => { setClient(event.target.value); setPage(0); }} className="h-12 w-full min-w-0 rounded-lg border border-app-border bg-app-input px-3 text-sm text-app-text-strong focus-visible:outline-2 focus-visible:outline-primary-500 @lg:w-48 @lg:shrink-0">
+					<select aria-label="Filter by client" value={client} onChange={(event) => onStateChange({ ...state, client: event.target.value, page: 0 })} className="h-12 w-full min-w-0 rounded-lg border border-app-border bg-app-input px-3 text-sm text-app-text-strong focus-visible:outline-2 focus-visible:outline-primary-500 @lg:w-48 @lg:shrink-0">
 						<option value="">All clients</option>
 						{clients.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
 					</select>
@@ -72,8 +70,8 @@ export function ProjectBrowser({ onSelect }: { onSelect: (project: ProjectSummar
 					{filtered.length > pageSize && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border p-3 text-sm text-app-text-muted @lg:p-4">
 						<span>{currentPage * pageSize + 1}–{Math.min(filtered.length, (currentPage + 1) * pageSize)} of {filtered.length}</span>
 						<div className="flex gap-2">
-							<button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="min-h-11 rounded-lg border border-app-border px-3 py-2 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:opacity-40">Previous</button>
-							<button type="button" disabled={currentPage >= totalPages - 1} onClick={() => setPage(currentPage + 1)} className="min-h-11 rounded-lg border border-app-border px-3 py-2 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:opacity-40">Next</button>
+							<button type="button" disabled={currentPage === 0} onClick={() => onStateChange({ ...state, page: currentPage - 1 })} className="min-h-11 rounded-lg border border-app-border px-3 py-2 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:opacity-40">Previous</button>
+							<button type="button" disabled={currentPage >= totalPages - 1} onClick={() => onStateChange({ ...state, page: currentPage + 1 })} className="min-h-11 rounded-lg border border-app-border px-3 py-2 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:opacity-40">Next</button>
 						</div>
 					</div>}
 				</>}

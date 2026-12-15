@@ -12,3 +12,9 @@ export interface ProjectSummary {
 export type SelectedSource =
 	| { kind: "excel"; file: File }
 	| { kind: "project"; project: ProjectSummary };
+
+export interface ProjectBrowserState {
+	search: string;
+	client: string;
+	page: number;
+}

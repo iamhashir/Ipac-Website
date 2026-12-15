@@ -13,6 +13,7 @@ vi.mock("../hooks/useComparisonProjects", () => ({
 		data: [
 			{ id: "1", name: "Project Alpha", reference: "IPAC-001", clientId: "a", clientName: "Client A", status: "completed" },
 			{ id: "2", name: "Project Beta", reference: "IPAC-002", clientId: "b", clientName: "Client B", status: "in_progress" },
+			...Array.from({ length: 12 }, (_, index) => ({ id: `batch-${index + 1}`, name: `Batch Project ${index + 1}`, reference: `BATCH-${index + 1}`, clientId: "a", clientName: "Client A", status: "completed" })),
 		],
 		isPending: false,
 		isError: false,
@@ -41,6 +42,23 @@ describe("CostComparisonHome", () => {
 		await screen.findByRole("button", { name: "Existing Database" });
 		expect(screen.getByRole("table")).toBeTruthy();
 	});
+	it("Back restores the project table, search, client and page without reopening the source selector", async () => {
+		render(<CostComparisonHome />);
+		fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Batch" } });
+		fireEvent.change(screen.getByRole("combobox", { name: "Filter by client" }), { target: { value: "a" } });
+		fireEvent.click(screen.getByRole("button", { name: "Next" }));
+		expect(screen.getByText("11–12 of 12")).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Select Batch Project 11" }));
+		fireEvent.click(await screen.findByRole("button", { name: "Back", exact: true }));
+		const search = await screen.findByRole("searchbox") as HTMLInputElement;
+		expect(search.value).toBe("Batch");
+		expect((screen.getByRole("combobox", { name: "Filter by client" }) as HTMLSelectElement).value).toBe("a");
+		expect(screen.getByText("11–12 of 12")).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Select Batch Project 11" })).toBeTruthy();
+		expect(screen.queryByRole("group", { name: "Analysis source" })).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Change source" }));
+		expect(screen.getByRole("button", { name: "Existing Database" }).getAttribute("aria-pressed")).toBe("true");
+	});
 	it("updates the selected state while switching between sources", async () => {
 		render(<CostComparisonHome />);
 		const excel = screen.getByRole("button", { name: "Excel Workbook" });
@@ -66,5 +84,8 @@ describe("CostComparisonHome", () => {
 		await screen.findByRole("button", { name: "Change source" });
 		await waitFor(() => expect(screen.getByText("quotation.xlsx")).toBeTruthy());
 		expect(screen.getByText("Analysis is not available yet.")).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Back", exact: true }));
+		await screen.findByText("Drop your Excel workbook here");
+		expect(screen.queryByRole("group", { name: "Analysis source" })).toBeNull();
 	});
 });

@@ -296,3 +296,5 @@ The hub displays six approved modules: Cost Comparison, Material Analysis, Manpo
 Use the existing primary blue palette for active controls, focus, and navigation. Excel green is an icon accent only.
 
 The Cost Comparison selector uses an animated full-surface primary-blue selection instead of an underline. Workspace responsiveness is based on available container width (including when the sidebar is present): narrow project tables move client/status into the project cell, and source controls and the selected-source toolbar adapt without page-level horizontal scrolling. Desktop analytics sidebar starts at the large breakpoint.
+
+The selected-source toolbar separates Back from Change source. Back restores only the active source browser without showing the segmented selector; project search, client filter and pagination are controlled by the parent workspace and survive browser unmounting. Change source restores the segmented selector. This is local UI state, not browser-history routing.

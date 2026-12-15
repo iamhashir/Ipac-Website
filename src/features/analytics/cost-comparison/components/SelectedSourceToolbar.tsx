@@ -1,7 +1,7 @@
-import { Database, FileSpreadsheet, RefreshCw } from "lucide-react";
+import { ArrowLeft, Database, FileSpreadsheet, RefreshCw } from "lucide-react";
 import type { SelectedSource } from "../types";
 
-export function SelectedSourceToolbar({ source, onChange }: { source: SelectedSource; onChange: () => void }) {
+export function SelectedSourceToolbar({ source, onBack, onChange }: { source: SelectedSource; onBack: () => void; onChange: () => void }) {
 	const Icon = source.kind === "excel" ? FileSpreadsheet : Database;
 	const title = source.kind === "excel" ? source.file.name : source.project.name;
 	const meta = source.kind === "excel"
@@ -14,7 +14,14 @@ export function SelectedSourceToolbar({ source, onChange }: { source: SelectedSo
 				<p className="[overflow-wrap:anywhere] font-semibold text-app-text-strong">{title}</p>
 				{meta && <p className="mt-1 text-xs text-app-text-muted [overflow-wrap:anywhere]">{meta}</p>}
 			</div>
-			<button type="button" onClick={onChange} className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 @lg:col-span-1 rounded-lg border border-app-border px-3 text-sm font-semibold text-primary-700 hover:bg-app-surface-muted focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-primary-300"><RefreshCw className="size-4" aria-hidden="true" /> Change source</button>
+			<div className="col-span-2 flex flex-wrap gap-2 @lg:col-span-1 @lg:justify-end">
+				<button type="button" onClick={onBack} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-3 text-sm font-semibold text-white hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 @lg:flex-none">
+					<ArrowLeft className="size-4" aria-hidden="true" /> Back
+				</button>
+				<button type="button" onClick={onChange} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-app-border px-3 text-sm font-semibold text-primary-700 hover:bg-app-surface-muted focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-primary-300 @lg:flex-none">
+					<RefreshCw className="size-4" aria-hidden="true" /> Change source
+				</button>
+			</div>
 		</div>
 	);
 }
