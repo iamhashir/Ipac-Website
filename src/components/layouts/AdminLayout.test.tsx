@@ -161,8 +161,8 @@ describe("AdminLayout", () => {
 		expect(sidebar.getAttribute("data-state")).toBe("collapsed");
 		expect(window.localStorage.getItem("ipac-admin-sidebar")).toBe("collapsed");
 		expect(
-			screen.getByRole("link", { name: "Orders" }).getAttribute("title"),
-		).toBe("Orders");
+			screen.getByRole("link", { name: "Orders" }).hasAttribute("title"),
+		).toBe(false);
 		expect(screen.getByRole("button", { name: "Sign Out" })).toBeTruthy();
 
 		await act(async () => {
@@ -182,6 +182,65 @@ describe("AdminLayout", () => {
 			toggle,
 		);
 		expect(window.localStorage.getItem("ipac-admin-sidebar")).toBe("expanded");
+	});
+
+	it("shows one instant tooltip in expanded and collapsed modes", async () => {
+		setup();
+		await screen.findByRole("heading", { name: "Dashboard page" });
+		const orders = screen.getByRole("link", { name: "Orders" });
+		const dashboard = screen.getByRole("link", { name: "Dashboard" });
+		const sidebar = screen.getByRole("complementary");
+
+		for (const collapsed of [false, true]) {
+			expect(sidebar.getAttribute("data-state")).toBe(
+				collapsed ? "collapsed" : "expanded",
+			);
+			fireEvent.mouseEnter(orders);
+			const tip = screen.getByRole("tooltip");
+			expect(tip.textContent).toBe("Orders");
+			expect(sidebar.contains(tip)).toBe(false);
+			expect(orders.getAttribute("aria-describedby")).toBe(tip.id);
+			expect(orders.hasAttribute("title")).toBe(false);
+
+			fireEvent.mouseLeave(orders);
+			expect(screen.queryByRole("tooltip")).toBeNull();
+			fireEvent.mouseEnter(dashboard);
+			expect(screen.getAllByRole("tooltip")).toHaveLength(1);
+			expect(screen.getByRole("tooltip").textContent).toBe("Dashboard");
+			fireEvent.keyDown(window, { key: "Escape" });
+			expect(screen.queryByRole("tooltip")).toBeNull();
+
+			const signOut = screen.getByRole("button", { name: "Sign Out" });
+			fireEvent.mouseEnter(signOut);
+			expect(screen.getByRole("tooltip").textContent).toBe("Sign Out");
+			fireEvent.mouseLeave(signOut);
+
+			fireEvent.mouseEnter(screen.getByText("Test Staff"));
+			expect(screen.getByRole("tooltip").textContent).toBe(
+				"Test Staff · admin",
+			);
+			fireEvent.mouseLeave(screen.getByText("Test Staff"));
+
+			const toggle = screen.getByRole("button", {
+				name: collapsed ? "Expand sidebar" : "Collapse sidebar",
+			});
+			fireEvent.mouseEnter(toggle);
+			expect(screen.getByRole("tooltip").textContent).toBe(
+				collapsed ? "Expand sidebar" : "Collapse sidebar",
+			);
+			fireEvent.click(toggle);
+			expect(screen.queryByRole("tooltip")).toBeNull();
+		}
+	});
+
+	it("shows tooltips for keyboard focus and dismisses them on blur", async () => {
+		setup();
+		await screen.findByRole("heading", { name: "Dashboard page" });
+		const orders = screen.getByRole("link", { name: "Orders" });
+		act(() => orders.focus());
+		expect(screen.getByRole("tooltip").textContent).toBe("Orders");
+		act(() => orders.blur());
+		expect(screen.queryByRole("tooltip")).toBeNull();
 	});
 
 	it("restores the saved collapsed preference on a new admin shell", async () => {

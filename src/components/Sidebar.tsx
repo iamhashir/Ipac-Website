@@ -19,6 +19,7 @@ import { useId } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { canAccessPage } from "../lib/access";
 import { cn } from "../lib/cn";
+import { SidebarTooltip, useSidebarTooltip } from "./SidebarTooltip";
 
 const navItems = [
 	{ to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -44,6 +45,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 	const { profile, signOut } = useAuth();
 	const reduceMotion = useReducedMotion();
 	const navigationId = useId();
+	const tooltip = useSidebarTooltip();
 
 	const role = profile?.roles?.name ?? null;
 	const visibleNavItems = navItems.filter((item) =>
@@ -85,7 +87,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 					aria-label={toggleLabel}
 					aria-expanded={!collapsed}
 					aria-controls={navigationId}
-					title={toggleLabel}
+					{...tooltip.triggerProps(toggleLabel)}
 					onClick={onToggle}
 					whileTap={reduceMotion ? undefined : { scale: 0.94 }}
 					className="absolute right-3.5 flex size-10 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 motion-safe:transition-colors"
@@ -100,7 +102,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
 			<div
 				className="flex shrink-0 items-center gap-3 overflow-hidden border-b border-neutral-100 px-4 py-4"
-				title={collapsed ? `${displayName} · ${displayRole}` : undefined}
+				{...tooltip.triggerProps(`${displayName} · ${displayRole}`)}
 			>
 				<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100">
 					<span className="font-semibold text-primary-600">
@@ -136,7 +138,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 							to={item.to}
 							aria-label={item.label}
 							aria-current={isActive ? "page" : undefined}
-							title={collapsed ? item.label : undefined}
+							{...tooltip.triggerProps(item.label)}
 							className={cn(
 								"flex min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 motion-safe:transition-colors",
 								isActive
@@ -163,7 +165,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 				<button
 					type="button"
 					aria-label="Sign Out"
-					title={collapsed ? "Sign Out" : undefined}
+					{...tooltip.triggerProps("Sign Out")}
 					onClick={signOut}
 					className="flex w-full min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 motion-safe:transition-colors"
 				>
@@ -179,6 +181,14 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 					</motion.span>
 				</button>
 			</div>
+			{tooltip.active && (
+				<SidebarTooltip
+					key={tooltip.active.label}
+					active={tooltip.active}
+					id={tooltip.id}
+					reducedMotion={reduceMotion}
+				/>
+			)}
 		</motion.aside>
 	);
 }
