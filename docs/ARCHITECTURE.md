@@ -299,6 +299,8 @@ The Cost Comparison selector uses an animated full-surface primary-blue selectio
 
 The selected-source toolbar separates Back from Change source. Back restores only the active source browser without showing the segmented selector; project search, client filter and pagination are controlled by the parent workspace and survive browser unmounting. Change source restores the segmented selector. This is local UI state, not browser-history routing.
 
+After either source is selected, `ComparisonWorkspace` renders a collapsible placeholder control panel and paired Excel/Database columns. The panel owns its local collapse state; the columns share one component. No comparison data or calculations are loaded yet.
+
 ## Admin application shell
 
 `src/routes/_admin.tsx` is a pathless parent for admin pages. `src/components/layouts/AdminLayout.tsx` renders the sidebar and scrollable route outlet once, retains the existing role policy, and resets workspace scrolling on pathname changes. Admin route files live under `src/routes/_admin/`; public URLs, login, and client portal routes remain unchanged. Page loading and error content belongs inside the shared shell. The desktop sidebar is now collapsible without remounting the outlet or sidebar; its controlled preference lives in the shared shell and is stored locally under `ipac-admin-sidebar`. The sidebar animates its width and label visibility using Motion, keeps icon actions and accessible names available when collapsed, and respects reduced motion. The mobile drawer and responsive layout polish remain separate follow-up changes.
