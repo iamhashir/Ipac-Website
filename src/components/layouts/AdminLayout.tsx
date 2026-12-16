@@ -30,8 +30,7 @@ export function AdminLayout() {
 		}
 	}, []);
 
-	function toggleSidebar() {
-		const next = !collapsed;
+	function setSidebarCollapsed(next: boolean) {
 		setCollapsed(next);
 		try {
 			window.localStorage.setItem(
@@ -65,11 +64,14 @@ export function AdminLayout() {
 		<div className="flex h-dvh min-w-0 overflow-hidden bg-neutral-50">
 			<div
 				className={cn(
-					"h-full shrink-0 [&>aside]:h-full",
+					"relative h-full shrink-0 [&>aside]:h-full",
 					isAnalytics && "hidden lg:block",
 				)}
 			>
-				<Sidebar collapsed={collapsed} onToggle={toggleSidebar} />
+				<Sidebar
+					collapsed={collapsed}
+					onCollapsedChange={setSidebarCollapsed}
+				/>
 			</div>
 			<main ref={workspace} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
 				<Outlet />

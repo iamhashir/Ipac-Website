@@ -31,10 +31,15 @@ function getPosition(anchor: HTMLElement) {
 }
 
 /** One tooltip per sidebar; triggers retain their original DOM and layout. */
-export function useSidebarTooltip() {
+export function useSidebarTooltip(disabled = false) {
 	const id = useId();
-	const [active, setActive] = useState<ActiveTooltip | null>(null);
+	const [stored, setActive] = useState<ActiveTooltip | null>(null);
+	const active = disabled ? null : stored;
 	const hide = () => setActive(null);
+
+	useEffect(() => {
+		if (disabled) setActive(null);
+	}, [disabled]);
 
 	useEffect(() => {
 		if (!active) return;
@@ -57,11 +62,11 @@ export function useSidebarTooltip() {
 		return {
 			"aria-describedby": active?.label === label ? id : undefined,
 			onMouseEnter: (event: MouseEvent<HTMLElement>) => {
-				setActive({ label, anchor: event.currentTarget });
+				if (!disabled) setActive({ label, anchor: event.currentTarget });
 			},
 			onMouseLeave: hide,
 			onFocus: (event: FocusEvent<HTMLElement>) => {
-				setActive({ label, anchor: event.currentTarget });
+				if (!disabled) setActive({ label, anchor: event.currentTarget });
 			},
 			onBlur: hide,
 			onPointerDown: hide,

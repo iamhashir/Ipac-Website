@@ -184,6 +184,107 @@ describe("AdminLayout", () => {
 		expect(window.localStorage.getItem("ipac-admin-sidebar")).toBe("expanded");
 	});
 
+	it("drags continuously, then snaps closed or open and persists only the selected state", async () => {
+		setup();
+		await screen.findByRole("heading", { name: "Dashboard page" });
+		const sidebar = screen.getByRole("complementary");
+		const handle = screen.getByRole("separator", { name: "Resize sidebar" });
+		const workspace = screen.getByRole("main");
+		const store = vi.spyOn(Storage.prototype, "setItem");
+		const pointer = { pointerId: 1, isPrimary: true, button: 0 };
+
+		fireEvent.pointerDown(handle, { ...pointer, clientX: 256 });
+		expect(handle.getAttribute("data-dragging")).toBe("true");
+		fireEvent.pointerMove(handle, { ...pointer, clientX: 120 });
+		await waitFor(() => expect(sidebar.style.width).toBe("7.5rem"));
+		expect(sidebar.getAttribute("data-state")).toBe("expanded");
+		expect(store).not.toHaveBeenCalled();
+		fireEvent.pointerUp(handle, { ...pointer, clientX: 120 });
+		expect(handle.getAttribute("data-dragging")).toBe("false");
+		expect(sidebar.getAttribute("data-state")).toBe("collapsed");
+		expect(store).toHaveBeenCalledExactlyOnceWith(
+			"ipac-admin-sidebar",
+			"collapsed",
+		);
+		await waitFor(() => expect(sidebar.style.width).toBe("4.5rem"), {
+			timeout: 2000,
+		});
+
+		store.mockClear();
+		fireEvent.pointerDown(handle, { ...pointer, clientX: 72 });
+		fireEvent.pointerMove(handle, { ...pointer, clientX: 400 });
+		await waitFor(() => expect(sidebar.style.width).toBe("16rem"));
+		expect(sidebar.getAttribute("data-state")).toBe("collapsed");
+		expect(store).not.toHaveBeenCalled();
+		fireEvent.pointerUp(handle, { ...pointer, clientX: 400 });
+		expect(sidebar.getAttribute("data-state")).toBe("expanded");
+		expect(store).toHaveBeenCalledExactlyOnceWith(
+			"ipac-admin-sidebar",
+			"expanded",
+		);
+		expect(screen.getByRole("complementary")).toBe(sidebar);
+		expect(screen.getByRole("main")).toBe(workspace);
+	});
+
+	it("snaps back for short drags and cancels when capture is lost or Escape is pressed", async () => {
+		setup();
+		await screen.findByRole("heading", { name: "Dashboard page" });
+		const sidebar = screen.getByRole("complementary");
+		const handle = screen.getByRole("separator", { name: "Resize sidebar" });
+		const pointer = { pointerId: 1, isPrimary: true, button: 0 };
+		const store = vi.spyOn(Storage.prototype, "setItem");
+
+		for (const cancel of ["release", "cancel", "lost", "escape"]) {
+			fireEvent.pointerDown(handle, { ...pointer, clientX: 256 });
+			fireEvent.pointerMove(handle, {
+				...pointer,
+				clientX: cancel === "release" ? 200 : 20,
+			});
+			await waitFor(() =>
+				expect(sidebar.style.width).toBe(
+					cancel === "release" ? "12.5rem" : "4.5rem",
+				),
+			);
+			if (cancel === "release")
+				fireEvent.pointerUp(handle, { ...pointer, clientX: 200 });
+			if (cancel === "cancel") fireEvent.pointerCancel(handle, pointer);
+			if (cancel === "lost") fireEvent.lostPointerCapture(handle, pointer);
+			if (cancel === "escape") fireEvent.keyDown(handle, { key: "Escape" });
+			expect(handle.getAttribute("data-dragging")).toBe("false");
+			expect(sidebar.getAttribute("data-state")).toBe("expanded");
+			await waitFor(() => expect(sidebar.style.width).toBe("16rem"), {
+				timeout: 2000,
+			});
+		}
+		expect(store).not.toHaveBeenCalled();
+	}, 10000);
+
+	it("supports keyboard resizing and suppresses tooltips during divider drags", async () => {
+		setup();
+		await screen.findByRole("heading", { name: "Dashboard page" });
+		const handle = screen.getByRole("separator", { name: "Resize sidebar" });
+		const orders = screen.getByRole("link", { name: "Orders" });
+		const pointer = { pointerId: 1, isPrimary: true, button: 0 };
+		fireEvent.mouseEnter(orders);
+		expect(screen.getByRole("tooltip").textContent).toBe("Orders");
+		fireEvent.pointerDown(handle, { ...pointer, clientX: 256 });
+		expect(screen.queryByRole("tooltip")).toBeNull();
+		fireEvent.mouseEnter(orders);
+		expect(screen.queryByRole("tooltip")).toBeNull();
+		fireEvent.pointerCancel(handle, pointer);
+		fireEvent.mouseEnter(orders);
+		expect(screen.getByRole("tooltip").textContent).toBe("Orders");
+
+		fireEvent.keyDown(handle, { key: "ArrowLeft" });
+		expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeTruthy();
+		expect(handle.getAttribute("aria-valuetext")).toBe("Collapsed");
+		fireEvent.keyDown(handle, { key: "End" });
+		expect(
+			screen.getByRole("button", { name: "Collapse sidebar" }),
+		).toBeTruthy();
+		expect(handle.getAttribute("aria-valuetext")).toBe("Expanded");
+	});
+
 	it("shows one instant tooltip in expanded and collapsed modes", async () => {
 		setup();
 		await screen.findByRole("heading", { name: "Dashboard page" });
