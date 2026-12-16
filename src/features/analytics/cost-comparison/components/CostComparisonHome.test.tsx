@@ -46,8 +46,8 @@ describe("CostComparisonHome", () => {
 		render(<CostComparisonHome />);
 		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
 		const collapse = await screen.findByRole("button", { name: "Collapse control panel" });
-		const excel = screen.getByRole("heading", { name: "Excel", exact: true });
-		const database = screen.getByRole("heading", { name: "Database", exact: true });
+		const excel = screen.getByRole("heading", { name: "Excel" });
+		const database = screen.getByRole("heading", { name: "Database" });
 		const controls = document.getElementById(collapse.getAttribute("aria-controls") ?? "");
 		expect(collapse.getAttribute("aria-expanded")).toBe("true");
 		expect(controls?.hidden).toBe(false);
@@ -56,8 +56,8 @@ describe("CostComparisonHome", () => {
 		const expand = screen.getByRole("button", { name: "Expand control panel" });
 		expect(expand.getAttribute("aria-expanded")).toBe("false");
 		expect(controls?.hidden).toBe(true);
-		expect(screen.getByRole("heading", { name: "Excel", exact: true })).toBe(excel);
-		expect(screen.getByRole("heading", { name: "Database", exact: true })).toBe(database);
+		expect(screen.getByRole("heading", { name: "Excel" })).toBe(excel);
+		expect(screen.getByRole("heading", { name: "Database" })).toBe(database);
 
 		fireEvent.click(expand);
 		expect(screen.getByRole("button", { name: "Collapse control panel" }).getAttribute("aria-expanded")).toBe("true");
@@ -105,8 +105,8 @@ describe("CostComparisonHome", () => {
 		await screen.findByRole("button", { name: "Change source" });
 		await waitFor(() => expect(screen.getByText("quotation.xlsx")).toBeTruthy());
 		expect(screen.getByText("Analysis is not available yet.")).toBeTruthy();
-		expect(screen.getByRole("heading", { name: "Excel", exact: true })).toBeTruthy();
-		expect(screen.getByRole("heading", { name: "Database", exact: true })).toBeTruthy();
+		expect(screen.getByRole("heading", { name: "Excel" })).toBeTruthy();
+		expect(screen.getByRole("heading", { name: "Database" })).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Back" }));
 		await screen.findByText("Drop your Excel workbook here");
 		expect(screen.queryByRole("group", { name: "Analysis source" })).toBeNull();
