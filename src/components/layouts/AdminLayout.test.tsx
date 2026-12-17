@@ -124,6 +124,7 @@ describe("AdminLayout", () => {
 		const router = setup();
 		await screen.findByRole("heading", { name: "Dashboard page" });
 		const sidebar = screen.getByRole("complementary");
+		const sidebarWrapperClass = sidebar.parentElement?.className;
 		const workspace = screen.getByRole("main");
 		scrollTo.mockClear();
 
@@ -143,6 +144,7 @@ describe("AdminLayout", () => {
 		});
 		await screen.findByRole("heading", { name: "Cost comparison page" });
 		expect(screen.getByRole("complementary")).toBe(sidebar);
+		expect(sidebar.parentElement?.className).toBe(sidebarWrapperClass);
 		expect(screen.getByRole("main")).toBe(workspace);
 	});
 
