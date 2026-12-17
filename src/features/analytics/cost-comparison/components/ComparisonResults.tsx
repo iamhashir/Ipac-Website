@@ -20,16 +20,40 @@ const groups = [
 	},
 ] as const;
 
+const stages = {
+	original: {
+		title: "Original Excel",
+		dot: "bg-warning-500",
+		value: "border-warning-500/30 bg-warning-500/10 text-warning-800 dark:text-warning-300",
+	},
+	final: {
+		title: "Final Production",
+		dot: "bg-success-500",
+		value: "border-success-500/30 bg-success-500/10 text-success-800 dark:text-success-300",
+	},
+} as const;
+
+const sides = ["original", "final"] as const;
+type ComparisonSide = (typeof sides)[number];
+
 function DimensionValue({
 	info,
 	field,
+	side,
 }: {
 	info: PackageDimensions | null;
 	field: keyof PackageDimensions;
+	side: ComparisonSide;
 }) {
 	const value = info?.[field];
 	return (
-		<span className="font-medium tabular-nums text-app-text-strong">
+		<span
+			className={`inline-flex max-w-full items-center rounded-md border px-2 py-1 font-medium tabular-nums ${
+				value == null
+					? "border-transparent text-app-text-muted"
+					: `whitespace-nowrap ${stages[side].value}`
+			}`}
+		>
 			{value == null ? "Not recorded" : `${value} cm`}
 		</span>
 	);
@@ -47,24 +71,28 @@ export function ComparisonResults({
 	return (
 		<section
 			aria-label="Comparison results"
-			className="flex min-h-80 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-app-border bg-app-surface"
+			className="@container/results flex min-h-80 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-app-border bg-app-surface"
 		>
 			<div className="relative grid flex-1 grid-cols-2 content-start">
 				<div
 					aria-hidden="true"
 					className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-app-border"
 				/>
-				{["Original Excel", "Final Production"].map((title) => (
+				{sides.map((side) => (
 					<h2
-						key={title}
-						className="flex min-h-14 items-center border-b border-app-border px-3 font-semibold text-app-text-strong @lg:px-4"
+						key={side}
+						className="flex min-h-14 items-center gap-2 border-b border-app-border px-3 font-semibold text-app-text-strong @lg:px-4"
 					>
-						{title}
+						<span
+							aria-hidden="true"
+							className={`size-2 shrink-0 rounded-full ${stages[side].dot}`}
+						/>
+						{stages[side].title}
 					</h2>
 				))}
 				{dimensions ? (
 					<>
-						{["original", "final"].map((side) => (
+						{sides.map((side) => (
 							<h3
 								key={side}
 								className="px-3 pb-2 pt-4 text-sm font-semibold text-app-text-strong @lg:px-4"
@@ -74,7 +102,7 @@ export function ComparisonResults({
 						))}
 						{groups.map(({ title, fields }) => (
 							<Fragment key={title}>
-								{["original", "final"].map((side) => (
+								{sides.map((side) => (
 									<h4
 										key={side}
 										className="border-t border-app-border px-3 pb-1 pt-3 text-sm font-medium text-app-text-muted @lg:px-4"
@@ -84,13 +112,17 @@ export function ComparisonResults({
 								))}
 								{fields.map(({ key, label }) => (
 									<Fragment key={key}>
-										{(["original", "final"] as const).map((side) => (
+										{sides.map((side) => (
 											<div
 												key={side}
-												className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm @lg:px-4"
+												className="flex min-w-0 flex-col items-start gap-x-2 gap-y-1 px-3 py-1.5 text-sm @lg:px-4 @md/results:flex-row @md/results:items-center @md/results:justify-between"
 											>
 												<span className="text-app-text-muted">{label}</span>
-												<DimensionValue info={dimensions[side]} field={key} />
+												<DimensionValue
+													info={dimensions[side]}
+													field={key}
+													side={side}
+												/>
 											</div>
 										))}
 									</Fragment>
