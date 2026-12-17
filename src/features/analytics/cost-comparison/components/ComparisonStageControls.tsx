@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Eye, EyeOff, GripVertical } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, GripVertical } from "lucide-react";
 import { Reorder, useDragControls, useReducedMotion } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -19,10 +19,11 @@ function moveItem<T extends string>(ids: T[], id: T, direction: -1 | 1, onReorde
 }
 
 function SortableItem({
-	id, label, onMove, children, details, nested = false,
+	id, label, orderKey, onMove, children, details, nested = false,
 }: {
 	id: string;
 	label: string;
+	orderKey: string;
 	onMove: (direction: -1 | 1) => void;
 	children: ReactNode;
 	details?: ReactNode;
@@ -33,6 +34,8 @@ function SortableItem({
 	return (
 		<Reorder.Item
 			value={id}
+			layout="position"
+			layoutDependency={orderKey}
 			dragListener={false}
 			dragControls={drag}
 			transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 35 }}
@@ -87,35 +90,59 @@ function StageItem({ stage, preferences }: { stage: StagePreference; preferences
 	const { id, visible, expanded, sections } = stage;
 	const definition = comparisonStages[id];
 	const detailsId = useId();
-	const ExpandIcon = expanded ? ChevronDown : ChevronRight;
 	const sectionIds = sections.map((section) => section.id);
 	const stageIds = preferences.stages.map((item) => item.id);
 	return (
 		<SortableItem
 			id={id}
 			label={definition.label}
+			orderKey={stageIds.join("|")}
 			onMove={(direction) => moveItem(stageIds, id, direction, preferences.reorder)}
 			details={sections.length > 0 && (
-				<div id={detailsId} hidden={!expanded} className="border-t border-app-border-muted px-2 pb-2 pt-2">
-					{expanded && (
-						<Reorder.Group as="ul" aria-label={`${definition.label} subsections`} axis="y" values={sectionIds} onReorder={(ids) => preferences.reorderSections(id, ids)} className="space-y-1.5">
-							{sections.map((section) => {
-								const label = definition.sections.find((item) => item.id === section.id)?.label ?? section.id;
-								return (
-									<SortableItem key={section.id} id={section.id} label={label} nested onMove={(direction) => moveItem(sectionIds, section.id, direction, (ids) => preferences.reorderSections(id, ids))}>
-										<span className={cn("min-w-0 flex-1 break-words text-xs", visible && section.visible ? "text-app-text-strong" : "text-app-text-muted")}>{label}</span>
-										<VisibilityButton label={label} visible={section.visible} onToggle={() => preferences.toggleSection(id, section.id)} />
-									</SortableItem>
-								);
-							})}
-						</Reorder.Group>
+				<div
+					id={detailsId}
+					aria-hidden={!expanded}
+					inert={!expanded}
+					className={cn(
+						"grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
+						expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
 					)}
+				>
+					<div className="min-h-0 overflow-hidden">
+						<div className="border-t border-app-border-muted px-2 pb-2 pt-2">
+							<Reorder.Group
+								as="ul"
+								aria-label={`${definition.label} subsections`}
+								axis="y"
+								values={sectionIds}
+								onReorder={(ids) => preferences.reorderSections(id, ids)}
+								className="space-y-1.5"
+							>
+								{sections.map((section) => {
+									const label = definition.sections.find((item) => item.id === section.id)?.label ?? section.id;
+									return (
+										<SortableItem
+											key={section.id}
+											id={section.id}
+											label={label}
+											orderKey={sectionIds.join("|")}
+											nested
+											onMove={(direction) => moveItem(sectionIds, section.id, direction, (ids) => preferences.reorderSections(id, ids))}
+										>
+											<span className={cn("min-w-0 flex-1 break-words text-xs", visible && section.visible ? "text-app-text-strong" : "text-app-text-muted")}>{label}</span>
+											<VisibilityButton label={label} visible={section.visible} onToggle={() => preferences.toggleSection(id, section.id)} />
+										</SortableItem>
+									);
+								})}
+							</Reorder.Group>
+						</div>
+					</div>
 				</div>
 			)}
 		>
 			{sections.length > 0 && (
-				<button type="button" aria-label={`${expanded ? "Collapse" : "Expand"} ${definition.label}`} aria-expanded={expanded} aria-controls={detailsId} className={cn(controlClass, "size-5")} onClick={() => preferences.toggleExpanded(id)}>
-					<ExpandIcon className="size-4" aria-hidden="true" />
+				<button type="button" aria-label={`${expanded ? "Collapse" : "Expand"} ${definition.label}`} aria-expanded={expanded} aria-controls={detailsId} className={controlClass} onClick={() => preferences.toggleExpanded(id)}>
+					<ChevronDown className={cn("size-4 transition-transform duration-200 ease-out motion-reduce:transition-none", !expanded && "-rotate-90")} aria-hidden="true" />
 				</button>
 			)}
 			<span className={cn("min-w-0 flex-1 break-words text-xs font-medium", definition.available && visible ? "text-app-text-strong" : "text-app-text-muted")}>{definition.label}</span>

@@ -120,9 +120,18 @@ describe("CostComparisonHome", () => {
 		expect(titles()).toEqual(["Internal dimensions", "Weight"]);
 		expect(fetchComparisonSpecifications).toHaveBeenCalledTimes(1);
 
-		fireEvent.click(screen.getByRole("button", { name: "Collapse Packaging Specifications" }));
+		const weightHandle = screen.getByRole("button", { name: "Reorder Weight" });
+		const collapseStage = screen.getByRole("button", { name: "Collapse Packaging Specifications" });
+		const stageDetails = document.getElementById(collapseStage.getAttribute("aria-controls") ?? "");
+		fireEvent.click(collapseStage);
 		expect(screen.queryByRole("button", { name: "Reorder Weight" })).toBeNull();
+		expect(stageDetails?.getAttribute("aria-hidden")).toBe("true");
+		expect(stageDetails?.hasAttribute("inert")).toBe(true);
+		expect(stageDetails?.contains(weightHandle)).toBe(true);
 		fireEvent.click(screen.getByRole("button", { name: "Expand Packaging Specifications" }));
+		expect(stageDetails?.getAttribute("aria-hidden")).toBe("false");
+		expect(stageDetails?.hasAttribute("inert")).toBe(false);
+		expect(screen.getByRole("button", { name: "Reorder Weight" })).toBe(weightHandle);
 		fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Packaging Specifications" }), { key: "ArrowDown" });
 		const stageList = screen.getByRole("list", { name: "Stage order" });
 		expect(within(stageList.children[0] as HTMLElement).getByRole("button", { name: "Reorder Manufacturing" })).toBeTruthy();
