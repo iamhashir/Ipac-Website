@@ -3,7 +3,6 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRequirePageAccess } from "../../hooks/usePageAccess";
 import { canAccessPage } from "../../lib/access";
-import { cn } from "../../lib/cn";
 import { Sidebar } from "../Sidebar";
 
 const SIDEBAR_PREFERENCE_KEY = "ipac-admin-sidebar";
@@ -16,8 +15,6 @@ export function AdminLayout() {
 	const [collapsed, setCollapsed] = useState(false);
 	const allowed =
 		!!user && !!profile && canAccessPage(profile.roles?.name, pathname);
-	const isAnalytics =
-		pathname === "/analytics" || pathname.startsWith("/analytics/");
 
 	// Read after hydration so server and client render the same initial shell.
 	useEffect(() => {
@@ -62,12 +59,7 @@ export function AdminLayout() {
 
 	return (
 		<div className="flex h-dvh min-w-0 overflow-hidden bg-neutral-50">
-			<div
-				className={cn(
-					"relative h-full shrink-0 [&>aside]:h-full",
-					isAnalytics && "hidden lg:block",
-				)}
-			>
+			<div className="relative h-full shrink-0 [&>aside]:h-full">
 				<Sidebar
 					collapsed={collapsed}
 					onCollapsedChange={setSidebarCollapsed}
