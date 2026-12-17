@@ -1,9 +1,10 @@
 import { Fragment, type ReactNode } from "react";
-import type { ComparisonDimensions, PackageDimensions } from "../types";
+import type { ComparisonSpecifications, PackageSpecifications } from "../types";
 
 const groups = [
 	{
 		title: "Internal dimensions",
+		unit: "cm",
 		fields: [
 			{ key: "internal_length", label: "Length" },
 			{ key: "internal_width", label: "Width" },
@@ -12,10 +13,20 @@ const groups = [
 	},
 	{
 		title: "External dimensions",
+		unit: "cm",
 		fields: [
 			{ key: "external_length", label: "Length" },
 			{ key: "external_width", label: "Width" },
 			{ key: "external_height", label: "Height" },
+		],
+	},
+	{
+		title: "Weight",
+		unit: "kg",
+		fields: [
+			{ key: "net_weight", label: "Net weight" },
+			{ key: "tare", label: "Tare weight" },
+			{ key: "gross_weight", label: "Gross weight" },
 		],
 	},
 ] as const;
@@ -36,14 +47,16 @@ const stages = {
 const sides = ["original", "final"] as const;
 type ComparisonSide = (typeof sides)[number];
 
-function DimensionValue({
+function SpecificationValue({
 	info,
 	field,
 	side,
+	unit,
 }: {
-	info: PackageDimensions | null;
-	field: keyof PackageDimensions;
+	info: PackageSpecifications | null;
+	field: keyof PackageSpecifications;
 	side: ComparisonSide;
+	unit: string;
 }) {
 	const value = info?.[field];
 	return (
@@ -54,7 +67,7 @@ function DimensionValue({
 					: stages[side].value
 			}`}
 		>
-			{value == null ? "Not recorded" : `${value} cm`}
+			{value == null ? "Not recorded" : `${value} ${unit}`}
 		</span>
 	);
 }
@@ -80,7 +93,7 @@ function NumericVariance({
 	final: number | null | undefined;
 	unit: string;
 }) {
-	// Avoid floating-point display artifacts when subtracting decimal dimensions.
+	// Avoid floating-point display artifacts when subtracting decimal measurements.
 	const difference =
 		original == null || final == null
 			? null
@@ -134,11 +147,11 @@ function ComparisonRow({
 }
 
 export function ComparisonResults({
-	dimensions,
+	specifications,
 	status,
 	onRetry,
 }: {
-	dimensions: ComparisonDimensions | undefined;
+	specifications: ComparisonSpecifications | undefined;
 	status: string;
 	onRetry?: () => void;
 }) {
@@ -163,12 +176,12 @@ export function ComparisonResults({
 				<h2 className="flex min-h-14 items-center justify-center border-b border-l border-app-border px-1 text-sm font-semibold text-app-text-strong">
 					Variance
 				</h2>
-				{dimensions ? (
+				{specifications ? (
 					<>
 						<h3 className="col-span-3 px-3 pb-2 pt-4 text-sm font-semibold text-app-text-strong @lg:px-4">
 							Packaging Specifications
 						</h3>
-						{groups.map(({ title, fields }) => (
+						{groups.map(({ title, fields, unit }) => (
 							<Fragment key={title}>
 								<h4 className="col-span-3 border-t border-app-border bg-app-surface-muted px-3 py-2 text-sm font-medium text-app-text-muted @lg:px-4">
 									{title}
@@ -177,13 +190,13 @@ export function ComparisonResults({
 									<ComparisonRow
 										key={key}
 										label={label}
-										original={<DimensionValue info={dimensions.original} field={key} side="original" />}
-										final={<DimensionValue info={dimensions.final} field={key} side="final" />}
+										original={<SpecificationValue info={specifications.original} field={key} side="original" unit={unit} />}
+										final={<SpecificationValue info={specifications.final} field={key} side="final" unit={unit} />}
 										variance={
 											<NumericVariance
-												original={dimensions.original?.[key]}
-												final={dimensions.final?.[key]}
-												unit="cm"
+												original={specifications.original?.[key]}
+												final={specifications.final?.[key]}
+												unit={unit}
 											/>
 										}
 									/>

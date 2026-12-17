@@ -31,16 +31,19 @@ export interface ComparisonBox {
 	ipac_reference: string | null;
 }
 
-export interface PackageDimensions {
+export interface PackageSpecifications {
 	internal_length: number | null;
 	internal_width: number | null;
 	internal_height: number | null;
 	external_length: number | null;
 	external_width: number | null;
 	external_height: number | null;
+	net_weight: number | null;
+	tare: number | null;
+	gross_weight: number | null;
 }
 
-export interface ComparisonDimensions {
-	original: PackageDimensions | null;
-	final: PackageDimensions | null;
+export interface ComparisonSpecifications {
+	original: PackageSpecifications | null;
+	final: PackageSpecifications | null;
 }

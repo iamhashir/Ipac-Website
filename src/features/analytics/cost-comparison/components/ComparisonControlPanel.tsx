@@ -140,7 +140,7 @@ export function ComparisonControlPanel({
 					</label>
 					{boxId && (
 						<p className="text-xs text-app-text-muted">
-							Dimensions are recorded at package level.
+							Dimensions and weights are shared by all boxes in this package.
 						</p>
 					)}
 					{packageId && boxes.isError && (

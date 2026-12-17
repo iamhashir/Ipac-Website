@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { canAccessPage } from "@/lib/access";
 import {
 	fetchComparisonBoxes,
-	fetchComparisonDimensions,
+	fetchComparisonSpecifications,
 	fetchComparisonPackages,
 } from "../services/packaging";
 
@@ -33,11 +33,11 @@ export function useComparisonScope(orderId: string | undefined) {
 		staleTime,
 	});
 	const boxId = boxes.data?.find((box) => box.id === requestedBoxId)?.id ?? "";
-	const dimensions = useQuery({
+	const specifications = useQuery({
 		// Sibling boxes share these records; do not fetch the same data per box.
-		queryKey: [...queryKey, "dimensions", packageId],
+		queryKey: [...queryKey, "specifications", packageId],
 		queryFn: ({ signal }) =>
-			fetchComparisonDimensions(orderId ?? "", packageId, signal),
+			fetchComparisonSpecifications(orderId ?? "", packageId, signal),
 		enabled: enabled && !!boxId,
 		staleTime,
 	});
@@ -47,7 +47,7 @@ export function useComparisonScope(orderId: string | undefined) {
 		boxId,
 		packages,
 		boxes,
-		dimensions,
+		specifications,
 		selectPackage: (id: string) => {
 			setPackageId(id);
 			setBoxId("");

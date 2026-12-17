@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabase";
 import type {
 	ComparisonBox,
-	ComparisonDimensions,
+	ComparisonSpecifications,
 	ComparisonPackage,
-	PackageDimensions,
+	PackageSpecifications,
 } from "../types";
 
 const pageSize = 1000;
@@ -49,22 +49,22 @@ export function fetchComparisonBoxes(packageId: string, signal: AbortSignal) {
 	);
 }
 
-function unwrapDimensions(
-	value: PackageDimensions | PackageDimensions[] | null,
-): PackageDimensions | null {
+function unwrapSpecifications(
+	value: PackageSpecifications | PackageSpecifications[] | null,
+): PackageSpecifications | null {
 	return Array.isArray(value) ? (value[0] ?? null) : value;
 }
 
-/** Dimensions belong to the box's package, not to the physical instance. */
-export async function fetchComparisonDimensions(
+/** Specifications belong to the box's package, not to the physical instance. */
+export async function fetchComparisonSpecifications(
 	orderId: string,
 	packageId: string,
 	signal: AbortSignal,
-): Promise<ComparisonDimensions> {
+): Promise<ComparisonSpecifications> {
 	const { data, error } = await supabase
 		.from("order_packages")
 		.select(
-			"original:package_info!order_packages_original_pkg_info_fkey(internal_length,internal_width,internal_height,external_length,external_width,external_height),final:package_info!order_packages_final_pkg_info_fkey(internal_length,internal_width,internal_height,external_length,external_width,external_height)",
+			"original:package_info!order_packages_original_pkg_info_fkey(internal_length,internal_width,internal_height,external_length,external_width,external_height,net_weight,tare,gross_weight),final:package_info!order_packages_final_pkg_info_fkey(internal_length,internal_width,internal_height,external_length,external_width,external_height,net_weight,tare,gross_weight)",
 		)
 		.eq("order_id", orderId)
 		.eq("id", packageId)
@@ -73,7 +73,7 @@ export async function fetchComparisonDimensions(
 	if (error) throw error;
 	if (!data) throw new Error("Package is no longer available.");
 	return {
-		original: unwrapDimensions(data.original),
-		final: unwrapDimensions(data.final),
+		original: unwrapSpecifications(data.original),
+		final: unwrapSpecifications(data.final),
 	};
 }
