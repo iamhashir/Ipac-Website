@@ -1,6 +1,6 @@
 import type { ComparisonLevel } from "../types";
 
-/** Package-level registry for stage controls and comparison rendering. */
+/** Shared stage and section definitions for both comparison scopes. */
 export const comparisonStages = {
 	packaging: {
 		label: "Packaging Specifications",
@@ -25,23 +25,37 @@ export const comparisonStages = {
 
 export type ComparisonStageId = keyof typeof comparisonStages;
 export type PackagingSectionId = (typeof comparisonStages)["packaging"]["sections"][number]["id"];
-/** Project totals are integrated independently; never expose per-box sections here. */
-const projectStages = {
-	packaging: { label: comparisonStages.packaging.label, available: false, sections: [] },
-	manufacturing: { label: comparisonStages.manufacturing.label, available: false, sections: [] },
-	materials: { label: comparisonStages.materials.label, available: false, sections: [] },
-	manpower: { label: comparisonStages.manpower.label, available: false, sections: [] },
-	costing: { label: comparisonStages.costing.label, available: false, sections: [] },
-} as const satisfies Record<ComparisonStageId, { label: string; available: boolean; sections: readonly { id: string; label: string }[] }>;
+export type ComparisonSectionId = PackagingSectionId;
 
-export type ComparisonSectionId = PackagingSectionId | (typeof projectStages)[ComparisonStageId]["sections"][number]["id"];
+const packageSectionIds: readonly PackagingSectionId[] = ["general", "sei-classification"];
+
+const scopeStages = {
+	package: {
+		...comparisonStages,
+		packaging: {
+			...comparisonStages.packaging,
+			sections: comparisonStages.packaging.sections.filter(({ id }) => packageSectionIds.includes(id)),
+		},
+	},
+	box: {
+		...comparisonStages,
+		packaging: {
+			...comparisonStages.packaging,
+			sections: comparisonStages.packaging.sections.filter(({ id }) => !packageSectionIds.includes(id)),
+		},
+	},
+} satisfies Record<ComparisonLevel, Record<ComparisonStageId, {
+	label: string;
+	available: boolean;
+	sections: readonly { id: ComparisonSectionId; label: string }[];
+}>>;
 
 export function getComparisonStages(level: ComparisonLevel): Record<ComparisonStageId, {
 	label: string;
 	available: boolean;
 	sections: readonly { id: ComparisonSectionId; label: string }[];
 }> {
-	return level === "project" ? projectStages : comparisonStages;
+	return scopeStages[level];
 }
 
 export type SectionPreference = { id: ComparisonSectionId; visible: boolean };
@@ -54,10 +68,10 @@ export type StagePreference = {
 
 export const STAGE_PREFERENCE_KEY = "ipac-cost-comparison-stages";
 
-export const PROJECT_STAGE_PREFERENCE_KEY = "ipac-cost-comparison-project-stages";
+export const BOX_STAGE_PREFERENCE_KEY = "ipac-cost-comparison-box-stages";
 
 export function stagePreferenceKey(level: ComparisonLevel) {
-	return level === "package" ? STAGE_PREFERENCE_KEY : PROJECT_STAGE_PREFERENCE_KEY;
+	return level === "package" ? STAGE_PREFERENCE_KEY : BOX_STAGE_PREFERENCE_KEY;
 }
 
 export function defaultStages(level: ComparisonLevel = "package"): StagePreference[] {

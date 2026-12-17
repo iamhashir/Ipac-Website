@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import type {
+	ComparisonBox,
 	ComparisonSpecifications,
 	ComparisonPackage,
 	PackageSpecifications,
@@ -30,6 +31,19 @@ export function fetchComparisonPackages(orderId: string, signal: AbortSignal) {
 			.select("id,package_number,description")
 			.eq("order_id", orderId)
 			.order("package_number")
+			.order("id")
+			.range(from, to)
+			.abortSignal(signal),
+	);
+}
+
+export function fetchComparisonBoxes(packageId: string, signal: AbortSignal) {
+	return fetchPages<ComparisonBox>((from, to) =>
+		supabase
+			.from("order_pkg_instance")
+			.select("id,instance_number,ipac_reference")
+			.eq("order_package_id", packageId)
+			.order("instance_number")
 			.order("id")
 			.range(from, to)
 			.abortSignal(signal),

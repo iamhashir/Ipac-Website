@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchComparisonSpecifications } from "./packaging";
+import { fetchComparisonBoxes, fetchComparisonSpecifications } from "./packaging";
 
 const query = vi.hoisted(() => ({
 	from: vi.fn(),
 	select: vi.fn(),
 	eq: vi.fn(),
+	order: vi.fn(),
+	range: vi.fn(),
 	abortSignal: vi.fn(),
 	maybeSingle: vi.fn(),
 }));
@@ -12,6 +14,22 @@ const query = vi.hoisted(() => ({
 vi.mock("@/lib/supabase", () => ({ supabase: query }));
 
 describe("package specification lookups", () => {
+	it("loads physical instances only for the selected package", async () => {
+		const rows = [{ id: "box-1", instance_number: 1, ipac_reference: "IPAC-BOX01" }];
+		query.from.mockReturnValue(query);
+		query.select.mockReturnValue(query);
+		query.eq.mockReturnValue(query);
+		query.order.mockReturnValue(query);
+		query.range.mockReturnValue(query);
+		query.abortSignal.mockResolvedValue({ data: rows, error: null });
+		const signal = new AbortController().signal;
+		expect(await fetchComparisonBoxes("pkg-1", signal)).toEqual(rows);
+		expect(query.from).toHaveBeenCalledWith("order_pkg_instance");
+		expect(query.eq).toHaveBeenCalledWith("order_package_id", "pkg-1");
+		expect(query.order).toHaveBeenCalledWith("instance_number");
+		expect(query.range).toHaveBeenCalledWith(0, 999);
+		expect(query.abortSignal).toHaveBeenCalledWith(signal);
+	});
 	it("normalizes both stored versions and preserves zero and missing values", async () => {
 		const original = {
 			quantity: 7,

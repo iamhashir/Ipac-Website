@@ -11,11 +11,11 @@ import {
 } from "../config/comparisonStages";
 import type { ComparisonLevel } from "../types";
 
-const levels = ["package", "project"] as const;
+const levels = ["package", "box"] as const;
 type LevelPreferences = Record<ComparisonLevel, StagePreference[]>;
 
 function defaultPreferences(): LevelPreferences {
-	return { package: defaultStages("package"), project: defaultStages("project") };
+	return { package: defaultStages("package"), box: defaultStages("box") };
 }
 
 export function useComparisonStages(level: ComparisonLevel) {
@@ -28,7 +28,10 @@ export function useComparisonStages(level: ComparisonLevel) {
 		const restored = defaultPreferences();
 		for (const scope of levels) {
 			try {
-				const saved = window.localStorage.getItem(stagePreferenceKey(scope));
+				// The former package layout included box sections. Restore those
+				// preferences into the new box scope only until it has its own key.
+				const saved = window.localStorage.getItem(stagePreferenceKey(scope))
+					?? (scope === "box" ? window.localStorage.getItem(stagePreferenceKey("package")) : null);
 				if (saved) restored[scope] = restoreStages(JSON.parse(saved), scope);
 			} catch {
 				// Invalid or inaccessible preferences for one scope must not affect the other.

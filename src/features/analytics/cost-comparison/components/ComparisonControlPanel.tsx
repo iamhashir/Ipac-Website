@@ -1,4 +1,4 @@
-import { Layers, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -26,8 +26,8 @@ function LoadError({ label, onRetry }: { label: string; onRetry: () => void }) {
 }
 
 const levels = [
-	{ id: "project", label: "Project" },
 	{ id: "package", label: "Package" },
+	{ id: "box", label: "Box" },
 ] as const;
 
 function ScopeSwitcher({ value, onChange }: {
@@ -86,7 +86,7 @@ export function ComparisonControlPanel({
 	const [collapsed, setCollapsed] = useState(false);
 	const controlsId = useId();
 	const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
-	const { level, setLevel, packages, packageId, selectPackage } = scope;
+	const { level, setLevel, packages, packageId, selectPackage, boxes, boxId, selectBox, hasNoBoxes } = scope;
 
 	return (
 		<aside
@@ -130,48 +130,70 @@ export function ComparisonControlPanel({
 							{projectName ?? "—"}
 						</p>
 					</div>
+					<label className="block space-y-1">
+						<span className="text-xs text-app-text-muted">Package</span>
+						<select
+							className={selectClass}
+							value={packageId}
+							onChange={(event) => selectPackage(event.target.value)}
+							disabled={!projectName || packages.isPending || packages.isError}
+						>
+							<option value="">
+								{!projectName
+									? "Select a project first"
+									: packages.isPending
+										? "Loading packages…"
+										: packages.isSuccess && !packages.data.length
+											? "No packages"
+											: "Select a package"}
+							</option>
+							{packages.data?.map((pkg) => (
+								<option key={pkg.id} value={pkg.id}>
+									Package {pkg.package_number}
+									{pkg.description ? ` · ${pkg.description}` : ""}
+								</option>
+							))}
+						</select>
+					</label>
+					{projectName && packages.isError && (
+						<LoadError label="packages" onRetry={() => void packages.refetch()} />
+					)}
 					{projectName && <ScopeSwitcher value={level} onChange={setLevel} />}
-					{level === "project" ? (
-						<p className="flex items-center gap-2 text-xs text-app-text-muted">
-							<Layers className="size-4 shrink-0" aria-hidden="true" />
-							All packages combined
-						</p>
-					) : (
+					{level === "box" && (
 						<>
 							<label className="block space-y-1">
-								<span className="text-xs text-app-text-muted">Package</span>
+								<span className="text-xs text-app-text-muted">Box</span>
 								<select
 									className={selectClass}
-									value={packageId}
-									onChange={(event) => selectPackage(event.target.value)}
-									disabled={!projectName || packages.isPending || packages.isError}
+									value={boxId}
+									onChange={(event) => selectBox(event.target.value)}
+									disabled={!packageId || boxes.isPending || boxes.isError || hasNoBoxes}
 								>
 									<option value="">
-										{!projectName
-											? "Select a project first"
-											: packages.isPending
-												? "Loading packages…"
-												: packages.isSuccess && !packages.data.length
-													? "No packages"
-													: "Select a package"}
+										{!packageId
+											? "Select a package first"
+											: boxes.isPending
+												? "Loading boxes…"
+												: hasNoBoxes
+													? "No physical boxes"
+													: "Select a box"}
 									</option>
-									{packages.data?.map((pkg) => (
-										<option key={pkg.id} value={pkg.id}>
-											Package {pkg.package_number}
-											{pkg.description ? ` · ${pkg.description}` : ""}
+									{boxes.data?.map((box) => (
+										<option key={box.id} value={box.id}>
+											Box {box.instance_number}
+											{box.ipac_reference ? ` · ${box.ipac_reference}` : ""}
 										</option>
 									))}
 								</select>
 							</label>
-							{projectName && packages.isError && (
-								<LoadError
-									label="packages"
-									onRetry={() => void packages.refetch()}
-								/>
+							{packageId && boxes.isError && (
+								<LoadError label="boxes" onRetry={() => void boxes.refetch()} />
 							)}
-							{packageId && (
+							{(boxId || (packageId && hasNoBoxes)) && (
 								<p className="text-xs text-app-text-muted">
-									Dimensions and weights are per box; quantity is per package.
+									{hasNoBoxes
+										? "No physical boxes yet. Showing dimensions and weights from the package template."
+										: "Dimensions and weights are shared by all boxes in this package."}
 								</p>
 							)}
 						</>

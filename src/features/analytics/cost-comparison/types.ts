@@ -1,5 +1,5 @@
 export type SourceMode = "excel" | "project";
-export type ComparisonLevel = "project" | "package";
+export type ComparisonLevel = "package" | "box";
 
 export interface ProjectSummary {
 	id: string;
@@ -24,6 +24,12 @@ export interface ComparisonPackage {
 	id: string;
 	package_number: number;
 	description: string | null;
+}
+
+export interface ComparisonBox {
+	id: string;
+	instance_number: number;
+	ipac_reference: string | null;
 }
 
 export interface SpecificationChoice {
