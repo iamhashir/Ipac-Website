@@ -35,7 +35,7 @@ export function ComparisonControlPanel({
 	const [collapsed, setCollapsed] = useState(false);
 	const controlsId = useId();
 	const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
-	const { packages, boxes, packageId, boxId, selectPackage, selectBox } = scope;
+	const { packages, packageId, selectPackage } = scope;
 
 	return (
 		<aside
@@ -110,38 +110,10 @@ export function ComparisonControlPanel({
 							onRetry={() => void packages.refetch()}
 						/>
 					)}
-					<label className="block space-y-1">
-						<span className="text-xs text-app-text-muted">Box</span>
-						<select
-							className={selectClass}
-							value={boxId}
-							onChange={(event) => selectBox(event.target.value)}
-							disabled={!packageId || boxes.isPending || boxes.isError}
-						>
-							<option value="">
-								{!packageId
-									? "Select a package first"
-									: boxes.isPending
-										? "Loading boxes…"
-										: boxes.isSuccess && !boxes.data.length
-											? "No boxes"
-											: "Select a box"}
-							</option>
-							{boxes.data?.map((box) => (
-								<option key={box.id} value={box.id}>
-									Box {box.instance_number}
-									{box.ipac_reference ? ` · ${box.ipac_reference}` : ""}
-								</option>
-							))}
-						</select>
-					</label>
-					{boxId && (
+					{packageId && (
 						<p className="text-xs text-app-text-muted">
-							Dimensions and weights are shared by all boxes in this package.
+							Dimensions and weights are per box; quantity is per package.
 						</p>
-					)}
-					{packageId && boxes.isError && (
-						<LoadError label="boxes" onRetry={() => void boxes.refetch()} />
 					)}
 				</section>
 				<ComparisonStageControls preferences={stagePreferences} />

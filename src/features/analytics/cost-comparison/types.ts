@@ -25,13 +25,17 @@ export interface ComparisonPackage {
 	description: string | null;
 }
 
-export interface ComparisonBox {
-	id: string;
-	instance_number: number;
-	ipac_reference: string | null;
+export interface SpecificationChoice {
+	id: string | number;
+	label: string | null;
 }
 
 export interface PackageSpecifications {
+	quantity: number | null;
+	box_type: SpecificationChoice | null;
+	packing_type: SpecificationChoice | null;
+	sei_category: SpecificationChoice | null;
+	sei_protection: SpecificationChoice | null;
 	internal_length: number | null;
 	internal_width: number | null;
 	internal_height: number | null;

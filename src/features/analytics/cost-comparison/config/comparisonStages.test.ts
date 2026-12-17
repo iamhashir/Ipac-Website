@@ -15,6 +15,8 @@ describe("comparison stage preferences", () => {
 		expect(restored[1].sections).toEqual([
 			{ id: "weight", visible: true },
 			{ id: "external-dimensions", visible: false },
+			{ id: "general", visible: true },
+			{ id: "sei-classification", visible: true },
 			{ id: "internal-dimensions", visible: true },
 		]);
 	});
@@ -32,7 +34,7 @@ describe("comparison stage preferences", () => {
 		expect(restored).toHaveLength(5);
 		expect(restored[0].visible).toBe(true);
 		expect(restored[0].sections.map(({ id, visible }) => [id, visible])).toEqual([
-			["weight", false], ["internal-dimensions", true], ["external-dimensions", true],
+			["weight", false], ["general", true], ["sei-classification", true], ["internal-dimensions", true], ["external-dimensions", true],
 		]);
 		expect(reorderItems(restored, ["costing", "bad", "costing"]).map(({ id }) => id)).toEqual(["costing", "packaging", "manufacturing", "materials", "manpower"]);
 	});

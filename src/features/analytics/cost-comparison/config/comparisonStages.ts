@@ -4,6 +4,8 @@ export const comparisonStages = {
 		label: "Packaging Specifications",
 		available: true,
 		sections: [
+			{ id: "general", label: "General" },
+			{ id: "sei-classification", label: "SEI classification" },
 			{ id: "internal-dimensions", label: "Internal dimensions" },
 			{ id: "external-dimensions", label: "External dimensions" },
 			{ id: "weight", label: "Weight" },

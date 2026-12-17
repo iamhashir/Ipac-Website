@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchComparisonBoxes, fetchComparisonSpecifications, fetchComparisonPackages } from "../services/packaging";
+import { fetchComparisonSpecifications, fetchComparisonPackages } from "../services/packaging";
 import { STAGE_PREFERENCE_KEY } from "../config/comparisonStages";
 import { CostComparisonHome } from "./CostComparisonHome";
 
@@ -33,13 +33,9 @@ vi.mock("../services/packaging", () => ({
 		{ id: "pkg-1", package_number: 1, description: "Electrical panel" },
 		{ id: "pkg-2", package_number: 2, description: "Transformer" },
 	]),
-	fetchComparisonBoxes: vi.fn(async (packageId: string) => packageId === "pkg-1" ? [
-		{ id: "box-1", instance_number: 1, ipac_reference: "IPAC-BOX01" },
-		{ id: "box-2", instance_number: 2, ipac_reference: "IPAC-BOX02" },
-	] : [{ id: "box-3", instance_number: 1, ipac_reference: null }]),
 	fetchComparisonSpecifications: vi.fn(async (_orderId: string, packageId: string) => packageId === "pkg-1"
-		? { original: { internal_length: 160, internal_width: 90, internal_height: 110, external_length: 166, external_width: 96, external_height: 116, net_weight: 250, tare: 50, gross_weight: 300 }, final: { internal_length: 161, internal_width: 90, internal_height: 0, external_length: null, external_width: 97.25, external_height: 117, net_weight: 260, tare: 45, gross_weight: null } }
-		: { original: { internal_length: 230, internal_width: 140, internal_height: 150, external_length: 235, external_width: 145, external_height: 155, net_weight: 120, tare: 20, gross_weight: 140 }, final: null }),
+		? { original: { quantity: 7, box_type: { id: "plywood", label: "Box Plywood" }, packing_type: { id: "contact", label: "Contact Wood" }, sei_category: { id: 6, label: "SEI.4" }, sei_protection: { id: 0, label: "no · no sei protection" }, internal_length: 160, internal_width: 90, internal_height: 110, external_length: 166, external_width: 96, external_height: 116, net_weight: 250, tare: 50, gross_weight: 300 }, final: { quantity: 8, box_type: { id: "crated", label: "Box Crated" }, packing_type: { id: "contact", label: "Contact Wood" }, sei_category: { id: 6, label: "SEI.4" }, sei_protection: null, internal_length: 161, internal_width: 90, internal_height: 0, external_length: null, external_width: 97.25, external_height: 117, net_weight: 260, tare: 45, gross_weight: null } }
+		: { original: { quantity: 1, box_type: { id: "plywood", label: "Box Plywood" }, packing_type: { id: "contact", label: "Contact Wood" }, sei_category: { id: 6, label: "SEI.4" }, sei_protection: { id: 3, label: "b · Runoff water or HSF/DFS" }, internal_length: 230, internal_width: 140, internal_height: 150, external_length: 235, external_width: 145, external_height: 155, net_weight: 120, tare: 20, gross_weight: 140 }, final: null }),
 }));
 
 let client: QueryClient;
@@ -102,22 +98,26 @@ describe("CostComparisonHome", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
 		await screen.findByRole("option", { name: "Package 1 · Electrical panel" });
 		fireEvent.change(screen.getByRole("combobox", { name: "Package" }), { target: { value: "pkg-1" } });
-		await screen.findByRole("option", { name: "Box 1 · IPAC-BOX01" });
-		fireEvent.change(screen.getByRole("combobox", { name: "Box" }), { target: { value: "box-1" } });
 		await screen.findByText("160 cm");
 		const results = screen.getByRole("region", { name: "Comparison results" });
 		const titles = () => Array.from(results.querySelectorAll("h4"), (heading) => heading.textContent);
 
 		fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Weight" }), { key: "ArrowUp" });
-		expect(titles()).toEqual(["Internal dimensions", "Weight", "External dimensions"]);
+		expect(titles()).toEqual(["General", "SEI classification", "Internal dimensions", "Weight", "External dimensions"]);
 		fireEvent.click(screen.getByRole("button", { name: "Hide External dimensions" }));
-		expect(titles()).toEqual(["Internal dimensions", "Weight"]);
+		fireEvent.keyDown(screen.getByRole("button", { name: "Reorder SEI classification" }), { key: "ArrowUp" });
+		expect(titles()).toEqual(["SEI classification", "General", "Internal dimensions", "Weight"]);
+		fireEvent.click(screen.getByRole("button", { name: "Hide General" }));
+		expect(titles()).toEqual(["SEI classification", "Internal dimensions", "Weight"]);
+		fireEvent.click(screen.getByRole("button", { name: "Show General" }));
+		fireEvent.keyDown(screen.getByRole("button", { name: "Reorder General" }), { key: "ArrowUp" });
+		expect(titles()).toEqual(["General", "SEI classification", "Internal dimensions", "Weight"]);
 
 		fireEvent.click(screen.getByRole("button", { name: "Hide Packaging Specifications" }));
 		expect(within(results).queryByText("160 cm")).toBeNull();
 		expect(within(results).getByText("Show a stage to view comparison results.")).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Show Packaging Specifications" }));
-		expect(titles()).toEqual(["Internal dimensions", "Weight"]);
+		expect(titles()).toEqual(["General", "SEI classification", "Internal dimensions", "Weight"]);
 		expect(fetchComparisonSpecifications).toHaveBeenCalledTimes(1);
 
 		const weightHandle = screen.getByRole("button", { name: "Reorder Weight" });
@@ -141,7 +141,7 @@ describe("CostComparisonHome", () => {
 			const saved = JSON.parse(window.localStorage.getItem(STAGE_PREFERENCE_KEY) ?? "[]");
 			expect(saved[0].id).toBe("manufacturing");
 			expect(saved[1].sections.map((section: { id: string; visible: boolean }) => [section.id, section.visible])).toEqual([
-				["internal-dimensions", true], ["weight", true], ["external-dimensions", false],
+				["general", true], ["sei-classification", true], ["internal-dimensions", true], ["weight", true], ["external-dimensions", false],
 			]);
 		});
 		fireEvent.click(screen.getByRole("button", { name: "Change source" }));
@@ -150,27 +150,23 @@ describe("CostComparisonHome", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Reset stage arrangement" }));
 		expect(screen.getByRole("button", { name: "Hide External dimensions" })).toBeTruthy();
 	});
-	it("loads scope progressively and compares only the selected physical box's package specifications", async () => {
+	it("loads and compares the selected package without physical box selection", async () => {
 		renderHome();
 		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
 		const packageSelect = await screen.findByRole("combobox", { name: "Package" }) as HTMLSelectElement;
 		await screen.findByRole("option", { name: "Package 1 · Electrical panel" });
 		expect(fetchComparisonPackages).toHaveBeenCalledWith("1", expect.anything());
-		expect(fetchComparisonBoxes).not.toHaveBeenCalled();
 		expect(fetchComparisonSpecifications).not.toHaveBeenCalled();
 		expect(screen.getByRole("heading", { name: "Original Excel" })).toBeTruthy();
 		expect(screen.getByRole("heading", { name: "Final Production" })).toBeTruthy();
 
+		expect(screen.queryByRole("combobox", { name: "Box" })).toBeNull();
 		fireEvent.change(packageSelect, { target: { value: "pkg-1" } });
-		await screen.findByRole("option", { name: "Box 1 · IPAC-BOX01" });
-		const boxSelect = screen.getByRole("combobox", { name: "Box" }) as HTMLSelectElement;
-		expect(fetchComparisonBoxes).toHaveBeenCalledWith("pkg-1", expect.anything());
-		expect(fetchComparisonSpecifications).not.toHaveBeenCalled();
-
-		fireEvent.change(boxSelect, { target: { value: "box-1" } });
 		await screen.findByText("160 cm");
 		const results = screen.getByRole("region", { name: "Comparison results" });
 		expect(Array.from(results.querySelectorAll("h4"), (heading) => heading.textContent)).toEqual([
+			"General",
+			"SEI classification",
 			"Internal dimensions",
 			"External dimensions",
 			"Weight",
@@ -178,6 +174,11 @@ describe("CostComparisonHome", () => {
 		// Every row uses the same fixed original/final/variance geometry.
 		const rows = within(results).getAllByRole("group");
 		expect(rows.map((row) => Array.from(row.children, (cell) => cell.textContent))).toEqual([
+			["Quantity", "7", "8", "+1"],
+			["Box type", "Box Plywood", "Box Crated", "Changed"],
+			["Packing type", "Contact Wood", "Contact Wood", "Unchanged"],
+			["Category", "SEI.4", "SEI.4", "Unchanged"],
+			["Protection index", "no · no sei protection", "Not recorded", "—"],
 			["Length", "160 cm", "161 cm", "+1 cm"],
 			["Width", "90 cm", "90 cm", "0 cm"],
 			["Height", "110 cm", "0 cm", "-110 cm"],
@@ -188,31 +189,31 @@ describe("CostComparisonHome", () => {
 			["Tare weight", "50 kg", "45 kg", "-5 kg"],
 			["Gross weight", "300 kg", "Not recorded", "—"],
 		]);
-		expect(within(rows[0]).getByText("160 cm").classList.contains("bg-warning-500/10")).toBe(true);
-		expect(within(rows[0]).getByText("161 cm").classList.contains("bg-success-500/10")).toBe(true);
-		expect(within(rows[2]).getByText("0 cm").classList.contains("bg-success-500/10")).toBe(true);
-		expect(within(rows[0]).getByText("+1 cm").classList.contains("text-success-800")).toBe(true);
-		expect(within(rows[2]).getByText("-110 cm").classList.contains("text-danger-800")).toBe(true);
-		expect(within(rows[1]).getByText("0 cm").classList.contains("text-app-text-muted")).toBe(true);
-		expect(within(rows[3]).getByText("Not recorded").classList.contains("text-app-text-muted")).toBe(true);
-		expect(within(rows[3]).getByLabelText("Variance unavailable").parentElement?.classList.contains("text-app-text-muted")).toBe(true);
+		expect(within(rows[5]).getByText("160 cm").classList.contains("bg-warning-500/10")).toBe(true);
+		expect(within(rows[5]).getByText("161 cm").classList.contains("bg-success-500/10")).toBe(true);
+		expect(within(rows[7]).getByText("0 cm").classList.contains("bg-success-500/10")).toBe(true);
+		expect(within(rows[5]).getByText("+1 cm").classList.contains("text-success-800")).toBe(true);
+		expect(within(rows[7]).getByText("-110 cm").classList.contains("text-danger-800")).toBe(true);
+		expect(within(rows[6]).getByText("0 cm").classList.contains("text-app-text-muted")).toBe(true);
+		expect(within(rows[8]).getByText("Not recorded").classList.contains("text-app-text-muted")).toBe(true);
+		expect(within(rows[8]).getByLabelText("Variance unavailable").parentElement?.classList.contains("text-app-text-muted")).toBe(true);
+		expect(within(rows[0]).getByText("+1").classList.contains("text-success-800")).toBe(true);
+		expect(within(rows[1]).getByText("Changed").classList.contains("text-danger-800")).toBe(true);
+		expect(within(rows[2]).getByText("Unchanged").classList.contains("text-app-text-muted")).toBe(true);
+		expect(within(rows[4]).getByText("no · no sei protection").classList.contains("bg-warning-500/10")).toBe(true);
 		expect(fetchComparisonSpecifications).toHaveBeenCalledWith("1", "pkg-1", expect.anything());
 
-		fireEvent.change(boxSelect, { target: { value: "box-2" } });
-		expect(screen.getByText("160 cm")).toBeTruthy();
-		expect(fetchComparisonSpecifications).toHaveBeenCalledTimes(1);
-
 		fireEvent.change(packageSelect, { target: { value: "pkg-2" } });
-		await screen.findByRole("option", { name: "Box 1" });
-		expect(boxSelect.value).toBe("");
-		expect(screen.queryByText("160 cm")).toBeNull();
-		expect(screen.getByText("Select a package and box to compare.")).toBeTruthy();
-
-		fireEvent.change(boxSelect, { target: { value: "box-3" } });
 		await screen.findByText("230 cm");
+		expect(screen.queryByText("160 cm")).toBeNull();
 		expect(screen.getByText("235 cm")).toBeTruthy();
-		expect(screen.getAllByText("Not recorded")).toHaveLength(9);
-		expect(screen.getAllByLabelText("Variance unavailable")).toHaveLength(9);
+		expect(screen.getAllByText("Not recorded")).toHaveLength(14);
+		expect(screen.getAllByLabelText("Variance unavailable")).toHaveLength(14);
+		expect(fetchComparisonSpecifications).toHaveBeenCalledWith("1", "pkg-2", expect.anything());
+
+		fireEvent.change(packageSelect, { target: { value: "pkg-1" } });
+		await screen.findByText("160 cm");
+		expect(fetchComparisonSpecifications).toHaveBeenCalledTimes(2);
 	});
 	it("Back restores the project table, search, client and page without reopening the source selector", async () => {
 		renderHome();

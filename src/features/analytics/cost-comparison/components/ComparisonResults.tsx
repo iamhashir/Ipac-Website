@@ -1,33 +1,41 @@
 import { Fragment, type ReactNode } from "react";
 import { comparisonStages, type StagePreference, type PackagingSectionId } from "../config/comparisonStages";
-import type { ComparisonSpecifications, PackageSpecifications } from "../types";
+import type { ComparisonSpecifications, PackageSpecifications, SpecificationChoice } from "../types";
+
+type FieldKeys<T> = {
+	[K in keyof PackageSpecifications]: PackageSpecifications[K] extends T ? K : never;
+}[keyof PackageSpecifications];
+
+type SpecificationField =
+	| { kind: "numeric"; key: FieldKeys<number | null>; label: string; unit?: string }
+	| { kind: "category"; key: FieldKeys<SpecificationChoice | null>; label: string };
 
 const groups = {
-	"internal-dimensions": {
-		unit: "cm",
-		fields: [
-			{ key: "internal_length", label: "Length" },
-			{ key: "internal_width", label: "Width" },
-			{ key: "internal_height", label: "Height" },
-		],
-	},
-	"external-dimensions": {
-		unit: "cm",
-		fields: [
-			{ key: "external_length", label: "Length" },
-			{ key: "external_width", label: "Width" },
-			{ key: "external_height", label: "Height" },
-		],
-	},
-	weight: {
-		unit: "kg",
-		fields: [
-			{ key: "net_weight", label: "Net weight" },
-			{ key: "tare", label: "Tare weight" },
-			{ key: "gross_weight", label: "Gross weight" },
-		],
-	},
-} as const satisfies Record<PackagingSectionId, { unit: string; fields: readonly { key: keyof PackageSpecifications; label: string }[] }>;
+	general: [
+		{ kind: "numeric", key: "quantity", label: "Quantity" },
+		{ kind: "category", key: "box_type", label: "Box type" },
+		{ kind: "category", key: "packing_type", label: "Packing type" },
+	],
+	"sei-classification": [
+		{ kind: "category", key: "sei_category", label: "Category" },
+		{ kind: "category", key: "sei_protection", label: "Protection index" },
+	],
+	"internal-dimensions": [
+		{ kind: "numeric", key: "internal_length", label: "Length", unit: "cm" },
+		{ kind: "numeric", key: "internal_width", label: "Width", unit: "cm" },
+		{ kind: "numeric", key: "internal_height", label: "Height", unit: "cm" },
+	],
+	"external-dimensions": [
+		{ kind: "numeric", key: "external_length", label: "Length", unit: "cm" },
+		{ kind: "numeric", key: "external_width", label: "Width", unit: "cm" },
+		{ kind: "numeric", key: "external_height", label: "Height", unit: "cm" },
+	],
+	weight: [
+		{ kind: "numeric", key: "net_weight", label: "Net weight", unit: "kg" },
+		{ kind: "numeric", key: "tare", label: "Tare weight", unit: "kg" },
+		{ kind: "numeric", key: "gross_weight", label: "Gross weight", unit: "kg" },
+	],
+} as const satisfies Record<PackagingSectionId, readonly SpecificationField[]>;
 
 const stages = {
 	original: {
@@ -46,17 +54,12 @@ const sides = ["original", "final"] as const;
 type ComparisonSide = (typeof sides)[number];
 
 function SpecificationValue({
-	info,
-	field,
+	value,
 	side,
-	unit,
 }: {
-	info: PackageSpecifications | null;
-	field: keyof PackageSpecifications;
+	value: string | null;
 	side: ComparisonSide;
-	unit: string;
 }) {
-	const value = info?.[field];
 	return (
 		<span
 			className={`inline-block min-w-0 max-w-full break-words rounded-md border px-2 py-1 text-sm font-medium tabular-nums ${
@@ -65,7 +68,7 @@ function SpecificationValue({
 					: stages[side].value
 			}`}
 		>
-			{value == null ? "Not recorded" : `${value} ${unit}`}
+			{value ?? "Not recorded"}
 		</span>
 	);
 }
@@ -82,6 +85,24 @@ const varianceFormat = new Intl.NumberFormat("en", {
 	useGrouping: false,
 });
 
+function withUnit(value: number | string, unit?: string) {
+	return unit ? `${value} ${unit}` : String(value);
+}
+
+function VarianceValue({
+	value,
+	tone,
+}: {
+	value: string | null;
+	tone: keyof typeof varianceColors;
+}) {
+	return (
+		<span className={`min-w-0 break-words font-medium tabular-nums ${varianceColors[tone]}`}>
+			{value == null ? <span aria-label="Variance unavailable">—</span> : value}
+		</span>
+	);
+}
+
 function NumericVariance({
 	original,
 	final,
@@ -89,7 +110,7 @@ function NumericVariance({
 }: {
 	original: number | null | undefined;
 	final: number | null | undefined;
-	unit: string;
+	unit?: string;
 }) {
 	// Avoid floating-point display artifacts when subtracting decimal measurements.
 	const difference =
@@ -103,15 +124,15 @@ function NumericVariance({
 				? "positive"
 				: "negative";
 
-	return (
-		<span className={`min-w-0 break-words font-medium tabular-nums ${varianceColors[tone]}`}>
-			{difference == null ? (
-				<span aria-label="Variance unavailable">—</span>
-			) : (
-				`${varianceFormat.format(difference)} ${unit}`
-			)}
-		</span>
-	);
+	return <VarianceValue value={difference == null ? null : withUnit(varianceFormat.format(difference), unit)} tone={tone} />;
+}
+
+function CategoricalVariance({ original, final }: {
+	original: SpecificationChoice | null | undefined;
+	final: SpecificationChoice | null | undefined;
+}) {
+	const changed = original == null || final == null ? null : original.id !== final.id;
+	return <VarianceValue value={changed == null ? null : changed ? "Changed" : "Unchanged"} tone={changed ? "negative" : "neutral"} />;
 }
 
 /** Shared row geometry; each section can supply its own variance renderer. */
@@ -141,6 +162,40 @@ function ComparisonRow({
 				{variance}
 			</div>
 		</div>
+	);
+}
+
+function ComparisonFieldRow({
+	field,
+	specifications,
+}: {
+	field: SpecificationField;
+	specifications: ComparisonSpecifications;
+}) {
+	if (field.kind === "numeric") {
+		const original = specifications.original?.[field.key];
+		const final = specifications.final?.[field.key];
+		return (
+			<ComparisonRow
+				label={field.label}
+				original={<SpecificationValue value={original == null ? null : withUnit(original, field.unit)} side="original" />}
+				final={<SpecificationValue value={final == null ? null : withUnit(final, field.unit)} side="final" />}
+				variance={<NumericVariance original={original} final={final} unit={field.unit} />}
+			/>
+		);
+	}
+
+	const original = specifications.original?.[field.key];
+	const final = specifications.final?.[field.key];
+	const label = (choice: SpecificationChoice | null | undefined) =>
+		choice == null ? null : (choice.label ?? "Name unavailable");
+	return (
+		<ComparisonRow
+			label={field.label}
+			original={<SpecificationValue value={label(original)} side="original" />}
+			final={<SpecificationValue value={label(final)} side="final" />}
+			variance={<CategoricalVariance original={original} final={final} />}
+		/>
 	);
 }
 
@@ -191,26 +246,14 @@ export function ComparisonResults({
 								{sections.map(({ id: sectionId }) => {
 									const definition = comparisonStages.packaging.sections.find((section) => section.id === sectionId);
 									if (!definition) return null;
-									const { fields, unit } = groups[definition.id];
+									const fields = groups[definition.id];
 									return (
 									<Fragment key={sectionId}>
 										<h4 className="col-span-3 border-t border-app-border bg-app-surface-muted px-3 py-2 text-sm font-medium text-app-text-muted @lg:px-4">
 											{definition.label}
 										</h4>
-										{fields.map(({ key, label }) => (
-											<ComparisonRow
-												key={key}
-												label={label}
-												original={<SpecificationValue info={specifications.original} field={key} side="original" unit={unit} />}
-												final={<SpecificationValue info={specifications.final} field={key} side="final" unit={unit} />}
-												variance={
-													<NumericVariance
-														original={specifications.original?.[key]}
-														final={specifications.final?.[key]}
-														unit={unit}
-													/>
-												}
-											/>
+										{fields.map((field) => (
+											<ComparisonFieldRow key={field.key} field={field} specifications={specifications} />
 										))}
 									</Fragment>
 									);
