@@ -25,10 +25,6 @@ export function AnalyticsLayout() {
 	return (
 		<div className="flex min-h-full min-w-0 flex-col bg-app-bg text-app-text">
 
-			<header className="flex items-center justify-between border-b border-app-border bg-app-surface px-5 py-3 lg:hidden">
-				<Link to="/dashboard" className="font-semibold text-app-text-strong">IPAC Admin</Link>
-				<Link to="/analytics" className="text-sm font-semibold text-primary-700 dark:text-primary-300">Analytics</Link>
-			</header>
 			<div className="min-w-0 flex-1">
 				<div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-6 sm:py-8 xl:px-10 xl:py-10">
 					<Outlet />
