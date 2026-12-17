@@ -148,7 +148,7 @@ Reports, QR flows, packing progress, and allocation reconciliation depend on thi
 
 ### Cost Comparison
 
-The existing database source uses a read-only order / project → package → physical box scope. The first comparison renders internal and external length, width and height, plus net, tare and gross weight from the selected box's linked package's original and final `package_info` records. Specifications are cached by package, shared by its boxes; missing final values are not replaced by original values. Recorded original and final measurements use amber and green value capsules respectively; unrecorded measurements stay neutral. Other analysis stages, filters and view options remain inactive until integrated.
+The existing database source uses a read-only order / project → package → physical box scope. The first comparison renders internal and external length, width and height, plus net, tare and gross weight from the selected box's linked package's original and final `package_info` records. Specifications are cached by package, shared by its boxes; missing final values are not replaced by original values. Recorded original and final measurements use amber and green value capsules respectively; unrecorded measurements stay neutral. Other analysis stages, filters and view options remain inactive until integrated. Stage and subsection order, expansion and visibility are local preferences shared by the results and the control panel. Hiding a stage preserves its subsection choices; dragging or keyboard reordering stays within the corresponding hierarchy. Unimplemented stages can be ordered but cannot be shown.
 
 ## Packer and Team Model
 

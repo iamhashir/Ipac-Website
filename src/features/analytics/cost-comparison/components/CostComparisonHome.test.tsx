@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchComparisonBoxes, fetchComparisonSpecifications, fetchComparisonPackages } from "../services/packaging";
+import { STAGE_PREFERENCE_KEY } from "../config/comparisonStages";
 import { CostComparisonHome } from "./CostComparisonHome";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -50,6 +51,7 @@ function renderHome() {
 afterEach(() => {
 	cleanup();
 	client?.clear();
+	window.localStorage.removeItem(STAGE_PREFERENCE_KEY);
 	vi.clearAllMocks();
 });
 
@@ -94,6 +96,50 @@ describe("CostComparisonHome", () => {
 		fireEvent.click(expand);
 		expect(screen.getByRole("button", { name: "Collapse control panel" }).getAttribute("aria-expanded")).toBe("true");
 		expect(controls?.hidden).toBe(false);
+	});
+	it("reorders and hides stages and subsections without discarding selected data", async () => {
+		renderHome();
+		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
+		await screen.findByRole("option", { name: "Package 1 · Electrical panel" });
+		fireEvent.change(screen.getByRole("combobox", { name: "Package" }), { target: { value: "pkg-1" } });
+		await screen.findByRole("option", { name: "Box 1 · IPAC-BOX01" });
+		fireEvent.change(screen.getByRole("combobox", { name: "Box" }), { target: { value: "box-1" } });
+		await screen.findByText("160 cm");
+		const results = screen.getByRole("region", { name: "Comparison results" });
+		const titles = () => Array.from(results.querySelectorAll("h4"), (heading) => heading.textContent);
+
+		fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Weight" }), { key: "ArrowUp" });
+		expect(titles()).toEqual(["Internal dimensions", "Weight", "External dimensions"]);
+		fireEvent.click(screen.getByRole("button", { name: "Hide External dimensions" }));
+		expect(titles()).toEqual(["Internal dimensions", "Weight"]);
+
+		fireEvent.click(screen.getByRole("button", { name: "Hide Packaging Specifications" }));
+		expect(within(results).queryByText("160 cm")).toBeNull();
+		expect(within(results).getByText("Show a stage to view comparison results.")).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Show Packaging Specifications" }));
+		expect(titles()).toEqual(["Internal dimensions", "Weight"]);
+		expect(fetchComparisonSpecifications).toHaveBeenCalledTimes(1);
+
+		fireEvent.click(screen.getByRole("button", { name: "Collapse Packaging Specifications" }));
+		expect(screen.queryByRole("button", { name: "Reorder Weight" })).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Expand Packaging Specifications" }));
+		fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Packaging Specifications" }), { key: "ArrowDown" });
+		const stageList = screen.getByRole("list", { name: "Stage order" });
+		expect(within(stageList.children[0] as HTMLElement).getByRole("button", { name: "Reorder Manufacturing" })).toBeTruthy();
+		expect((screen.getByRole("button", { name: "Unavailable: Manufacturing" }) as HTMLButtonElement).disabled).toBe(true);
+
+		await waitFor(() => {
+			const saved = JSON.parse(window.localStorage.getItem(STAGE_PREFERENCE_KEY) ?? "[]");
+			expect(saved[0].id).toBe("manufacturing");
+			expect(saved[1].sections.map((section: { id: string; visible: boolean }) => [section.id, section.visible])).toEqual([
+				["internal-dimensions", true], ["weight", true], ["external-dimensions", false],
+			]);
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Change source" }));
+		fireEvent.click(await screen.findByRole("button", { name: "Select Project Alpha" }));
+		expect(await screen.findByRole("button", { name: "Show External dimensions" })).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "Reset stage arrangement" }));
+		expect(screen.getByRole("button", { name: "Hide External dimensions" })).toBeTruthy();
 	});
 	it("loads scope progressively and compares only the selected physical box's package specifications", async () => {
 		renderHome();

@@ -2,14 +2,9 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { useComparisonScope } from "../hooks/useComparisonScope";
+import type { useComparisonStages } from "../hooks/useComparisonStages";
+import { ComparisonStageControls } from "./ComparisonStageControls";
 
-const stages = [
-	"Packaging Specifications",
-	"Manufacturing",
-	"Raw Materials",
-	"Manpower",
-	"Costing",
-];
 const selectClass =
 	"min-h-10 w-full min-w-0 rounded-md border border-app-border bg-app-input px-2 text-sm text-app-text-strong focus-visible:outline-2 focus-visible:outline-primary-500 disabled:opacity-50";
 
@@ -31,9 +26,11 @@ function LoadError({ label, onRetry }: { label: string; onRetry: () => void }) {
 export function ComparisonControlPanel({
 	projectName,
 	scope,
+	stagePreferences,
 }: {
 	projectName: string | undefined;
 	scope: ReturnType<typeof useComparisonScope>;
+	stagePreferences: ReturnType<typeof useComparisonStages>;
 }) {
 	const [collapsed, setCollapsed] = useState(false);
 	const controlsId = useId();
@@ -147,29 +144,7 @@ export function ComparisonControlPanel({
 						<LoadError label="boxes" onRetry={() => void boxes.refetch()} />
 					)}
 				</section>
-				<section className="space-y-2 py-4">
-					<h3 className="font-semibold text-app-text-strong">Stages</h3>
-					{stages.map((stage, index) => (
-						<label
-							key={stage}
-							className={cn(
-								"flex items-start gap-2",
-								index === 0
-									? "text-app-text-strong"
-									: "text-app-text-muted opacity-60",
-							)}
-						>
-							<input
-								type="checkbox"
-								checked={index === 0}
-								disabled
-								readOnly
-								className="mt-0.5 size-4 shrink-0 accent-primary-600"
-							/>
-							<span>{stage}</span>
-						</label>
-					))}
-				</section>
+				<ComparisonStageControls preferences={stagePreferences} />
 				<section className="space-y-2 py-4">
 					<h3 className="font-semibold text-app-text-strong">Filters</h3>
 					<select

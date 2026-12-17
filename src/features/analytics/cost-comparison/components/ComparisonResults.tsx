@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from "react";
+import { comparisonStages, type StagePreference, type PackagingSectionId } from "../config/comparisonStages";
 import type { ComparisonSpecifications, PackageSpecifications } from "../types";
 
-const groups = [
-	{
-		title: "Internal dimensions",
+const groups = {
+	"internal-dimensions": {
 		unit: "cm",
 		fields: [
 			{ key: "internal_length", label: "Length" },
@@ -11,8 +11,7 @@ const groups = [
 			{ key: "internal_height", label: "Height" },
 		],
 	},
-	{
-		title: "External dimensions",
+	"external-dimensions": {
 		unit: "cm",
 		fields: [
 			{ key: "external_length", label: "Length" },
@@ -20,8 +19,7 @@ const groups = [
 			{ key: "external_height", label: "Height" },
 		],
 	},
-	{
-		title: "Weight",
+	weight: {
 		unit: "kg",
 		fields: [
 			{ key: "net_weight", label: "Net weight" },
@@ -29,7 +27,7 @@ const groups = [
 			{ key: "gross_weight", label: "Gross weight" },
 		],
 	},
-] as const;
+} as const satisfies Record<PackagingSectionId, { unit: string; fields: readonly { key: keyof PackageSpecifications; label: string }[] }>;
 
 const stages = {
 	original: {
@@ -148,10 +146,12 @@ function ComparisonRow({
 
 export function ComparisonResults({
 	specifications,
+	visibleStages,
 	status,
 	onRetry,
 }: {
 	specifications: ComparisonSpecifications | undefined;
+	visibleStages: StagePreference[];
 	status: string;
 	onRetry?: () => void;
 }) {
@@ -176,34 +176,48 @@ export function ComparisonResults({
 				<h2 className="flex min-h-14 items-center justify-center border-b border-l border-app-border px-1 text-sm font-semibold text-app-text-strong">
 					Variance
 				</h2>
-				{specifications ? (
-					<>
-						<h3 className="col-span-3 px-3 pb-2 pt-4 text-sm font-semibold text-app-text-strong @lg:px-4">
-							Packaging Specifications
-						</h3>
-						{groups.map(({ title, fields, unit }) => (
-							<Fragment key={title}>
-								<h4 className="col-span-3 border-t border-app-border bg-app-surface-muted px-3 py-2 text-sm font-medium text-app-text-muted @lg:px-4">
-									{title}
-								</h4>
-								{fields.map(({ key, label }) => (
-									<ComparisonRow
-										key={key}
-										label={label}
-										original={<SpecificationValue info={specifications.original} field={key} side="original" unit={unit} />}
-										final={<SpecificationValue info={specifications.final} field={key} side="final" unit={unit} />}
-										variance={
-											<NumericVariance
-												original={specifications.original?.[key]}
-												final={specifications.final?.[key]}
-												unit={unit}
+				{visibleStages.length === 0 ? (
+					<p role="status" className="col-span-3 px-3 py-8 text-center text-sm text-app-text-muted">
+						Show a stage to view comparison results.
+					</p>
+				) : specifications ? (
+					visibleStages.map(({ id, sections }) => {
+						if (id !== "packaging") return null;
+						return (
+							<Fragment key={id}>
+								<h3 className="col-span-3 px-3 pb-2 pt-4 text-sm font-semibold text-app-text-strong @lg:px-4">
+									{comparisonStages.packaging.label}
+								</h3>
+								{sections.map(({ id: sectionId }) => {
+									const definition = comparisonStages.packaging.sections.find((section) => section.id === sectionId);
+									if (!definition) return null;
+									const { fields, unit } = groups[definition.id];
+									return (
+									<Fragment key={sectionId}>
+										<h4 className="col-span-3 border-t border-app-border bg-app-surface-muted px-3 py-2 text-sm font-medium text-app-text-muted @lg:px-4">
+											{definition.label}
+										</h4>
+										{fields.map(({ key, label }) => (
+											<ComparisonRow
+												key={key}
+												label={label}
+												original={<SpecificationValue info={specifications.original} field={key} side="original" unit={unit} />}
+												final={<SpecificationValue info={specifications.final} field={key} side="final" unit={unit} />}
+												variance={
+													<NumericVariance
+														original={specifications.original?.[key]}
+														final={specifications.final?.[key]}
+														unit={unit}
+													/>
+												}
 											/>
-										}
-									/>
-								))}
+										))}
+									</Fragment>
+									);
+								})}
 							</Fragment>
-						))}
-					</>
+						);
+					})
 				) : (
 					<div className="col-span-3 py-8 text-center text-sm text-app-text-muted">
 						<div
