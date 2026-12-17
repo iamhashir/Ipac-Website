@@ -1,17 +1,31 @@
 import { Fragment } from "react";
-import type { ComparisonLengths, PackageLengths } from "../types";
+import type { ComparisonDimensions, PackageDimensions } from "../types";
 
-const fields = [
-	{ key: "internal_length", label: "Internal length" },
-	{ key: "external_length", label: "External length" },
+const groups = [
+	{
+		title: "Internal dimensions",
+		fields: [
+			{ key: "internal_length", label: "Length" },
+			{ key: "internal_width", label: "Width" },
+			{ key: "internal_height", label: "Height" },
+		],
+	},
+	{
+		title: "External dimensions",
+		fields: [
+			{ key: "external_length", label: "Length" },
+			{ key: "external_width", label: "Width" },
+			{ key: "external_height", label: "Height" },
+		],
+	},
 ] as const;
 
-function LengthValue({
+function DimensionValue({
 	info,
 	field,
 }: {
-	info: PackageLengths | null;
-	field: keyof PackageLengths;
+	info: PackageDimensions | null;
+	field: keyof PackageDimensions;
 }) {
 	const value = info?.[field];
 	return (
@@ -22,11 +36,11 @@ function LengthValue({
 }
 
 export function ComparisonResults({
-	lengths,
+	dimensions,
 	status,
 	onRetry,
 }: {
-	lengths: ComparisonLengths | undefined;
+	dimensions: ComparisonDimensions | undefined;
 	status: string;
 	onRetry?: () => void;
 }) {
@@ -48,7 +62,7 @@ export function ComparisonResults({
 						{title}
 					</h2>
 				))}
-				{lengths ? (
+				{dimensions ? (
 					<>
 						{["original", "final"].map((side) => (
 							<h3
@@ -58,16 +72,28 @@ export function ComparisonResults({
 								Packaging Specifications
 							</h3>
 						))}
-						{fields.map(({ key, label }) => (
-							<Fragment key={key}>
-								{(["original", "final"] as const).map((side) => (
-									<div
+						{groups.map(({ title, fields }) => (
+							<Fragment key={title}>
+								{["original", "final"].map((side) => (
+									<h4
 										key={side}
-										className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm @lg:px-4"
+										className="border-t border-app-border px-3 pb-1 pt-3 text-sm font-medium text-app-text-muted @lg:px-4"
 									>
-										<span className="text-app-text-muted">{label}</span>
-										<LengthValue info={lengths[side]} field={key} />
-									</div>
+										{title}
+									</h4>
+								))}
+								{fields.map(({ key, label }) => (
+									<Fragment key={key}>
+										{(["original", "final"] as const).map((side) => (
+											<div
+												key={side}
+												className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm @lg:px-4"
+											>
+												<span className="text-app-text-muted">{label}</span>
+												<DimensionValue info={dimensions[side]} field={key} />
+											</div>
+										))}
+									</Fragment>
 								))}
 							</Fragment>
 						))}

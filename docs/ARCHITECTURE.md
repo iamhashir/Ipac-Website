@@ -148,7 +148,7 @@ Reports, QR flows, packing progress, and allocation reconciliation depend on thi
 
 ### Cost Comparison
 
-The existing database source uses a read-only order / project → package → physical box scope. The first comparison renders internal and external lengths from the selected box's linked package's original and final `package_info` records. Lengths are cached by package, shared by its boxes; missing final values are not replaced by original values. Other analysis stages, filters and view options remain inactive until integrated.
+The existing database source uses a read-only order / project → package → physical box scope. The first comparison renders internal and external length, width and height from the selected box's linked package's original and final `package_info` records. Dimensions are cached by package, shared by its boxes; missing final values are not replaced by original values. Other analysis stages, filters and view options remain inactive until integrated.
 
 ## Packer and Team Model
 
@@ -303,7 +303,7 @@ The Cost Comparison selector uses an animated full-surface primary-blue selectio
 
 The selected-source toolbar separates Back from Change source. Back restores only the active source browser without showing the segmented selector; project search, client filter and pagination are controlled by the parent workspace and survive browser unmounting. Change source restores the segmented selector. This is local UI state, not browser-history routing.
 
-After either source is selected, `ComparisonWorkspace` renders a collapsible placeholder control panel and paired Excel/Database columns. The panel owns its local collapse state; the columns share one component. No comparison data or calculations are loaded yet.
+After either source is selected, `ComparisonWorkspace` renders a collapsible control panel and permanent synchronized Original Excel / Final Production columns. The panel owns its local collapse state. Existing Database loads package dimensions; workbook parsing and cost calculations are not integrated yet.
 
 ## Admin application shell
 

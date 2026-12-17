@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabase";
 import type {
 	ComparisonBox,
-	ComparisonLengths,
+	ComparisonDimensions,
 	ComparisonPackage,
-	PackageLengths,
+	PackageDimensions,
 } from "../types";
 
 const pageSize = 1000;
@@ -49,22 +49,22 @@ export function fetchComparisonBoxes(packageId: string, signal: AbortSignal) {
 	);
 }
 
-function unwrapLengths(
-	value: PackageLengths | PackageLengths[] | null,
-): PackageLengths | null {
+function unwrapDimensions(
+	value: PackageDimensions | PackageDimensions[] | null,
+): PackageDimensions | null {
 	return Array.isArray(value) ? (value[0] ?? null) : value;
 }
 
 /** Dimensions belong to the box's package, not to the physical instance. */
-export async function fetchComparisonLengths(
+export async function fetchComparisonDimensions(
 	orderId: string,
 	packageId: string,
 	signal: AbortSignal,
-): Promise<ComparisonLengths> {
+): Promise<ComparisonDimensions> {
 	const { data, error } = await supabase
 		.from("order_packages")
 		.select(
-			"original:package_info!order_packages_original_pkg_info_fkey(internal_length,external_length),final:package_info!order_packages_final_pkg_info_fkey(internal_length,external_length)",
+			"original:package_info!order_packages_original_pkg_info_fkey(internal_length,internal_width,internal_height,external_length,external_width,external_height),final:package_info!order_packages_final_pkg_info_fkey(internal_length,internal_width,internal_height,external_length,external_width,external_height)",
 		)
 		.eq("order_id", orderId)
 		.eq("id", packageId)
@@ -73,7 +73,7 @@ export async function fetchComparisonLengths(
 	if (error) throw error;
 	if (!data) throw new Error("Package is no longer available.");
 	return {
-		original: unwrapLengths(data.original),
-		final: unwrapLengths(data.final),
+		original: unwrapDimensions(data.original),
+		final: unwrapDimensions(data.final),
 	};
 }
