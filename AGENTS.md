@@ -159,3 +159,12 @@ document
 ```
 
 Keep `AGENTS.md` and `docs/` brief. The future in-app documentation site should hold deeper product/process docs; these files should remain accurate blueprints for daily coding work.
+
+## Analytics development
+
+- Keep analytics routes thin and feature code in `src/features/analytics/`.
+- Excel and project adapters must normalize data for one shared calculation engine; do not duplicate formulas in UI or adapters.
+- Preserve imported baselines, distinguish missing/unconfirmed values from zero, and use versioned pricing for historical costing.
+- Analytics is read-only initially; no production mutations or migrations without explicit approval.
+- Commercial data requires backend authorization before integration. The initial page policy allows admin, director and executive only.
+- Keep Cost Comparison source workflows on `/analytics/cost-comparison`; no nested upload/project pages. Preserve approved UI copy and primary blue controls; use Excel green only as a secondary accent.

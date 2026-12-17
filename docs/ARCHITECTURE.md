@@ -146,6 +146,10 @@ pkd_item            item actually packed into an instance
 
 Reports, QR flows, packing progress, and allocation reconciliation depend on this distinction.
 
+### Cost Comparison
+
+The existing database source offers Package and Box comparison levels in the control panel of a selected project. The package selector stays visible in both scopes. Package shows quantity, box type, packing type and SEI classification; Box shows internal and external dimensions and weights. The physical-box selector is only loaded in Box mode, is scoped to the selected package, and resets when the package changes. Where a package has no physical boxes, Box mode explicitly shows its shared template specifications. Both scopes read the same original and final `package_info` records. Lookup labels are resolved through their foreign keys. Dimensions and weights are per box; quantity is per package. Specifications are cached by package and not fetched again for sibling boxes. Missing final values are not replaced by original values. Recorded original and final measurements use amber and green value capsules respectively; unrecorded measurements stay neutral. Other analysis stages, filters and view options remain inactive until integrated. Stage and subsection order, expansion and visibility are local preferences shared by the results and the control panel, stored independently for each comparison level. The existing package preference key is retained; legacy box-section preferences migrate to a separate box key on first use. Hiding a stage preserves its subsection choices; dragging or keyboard reordering stays within the corresponding hierarchy. Expanding a stage animates one persistent subsection container (collapsed content is inert); sortable rows animate position rather than size. Unimplemented stages can be ordered but cannot be shown.
+
 ## Packer and Team Model
 
 Important objects:
@@ -284,3 +288,27 @@ The active Edge Function is `create-user`. It uses a service-role key server-sid
 5. Treat role names as technical details, not business truth.
 6. Expect database triggers to change state indirectly.
 7. Prefer small, focused changes with validation.
+
+## Analytics foundation
+
+The Analytics hub is separate from operational Reports. The pathless `/_admin` route owns the persistent sidebar and workspace; the `/analytics` layout retains its access checks and page-specific content container. `/analytics/cost-comparison` is a single segmented workspace with Existing Database selected by default. Excel selection stays local; the project table reads only RLS-scoped order metadata. Selecting either source collapses the picker to a compact toolbar. No nested source routes, workbook parsing or costing yet. The typed module registry lives in `src/features/analytics/config/modules.ts`.
+
+Future architecture: source adapters → normalized planned/actual model → shared calculation engine → comparison UI. Preserve the imported baseline, do not treat missing actuals as zero, and distinguish per-box measurements from package totals. No production writes or schema changes are included in the foundation.
+
+The hub displays six approved modules: Cost Comparison, Material Analysis, Manpower Analysis, Profitability, Additional Costs and Packaging Statistics. Only Cost Comparison is navigable; the other five are non-interactive, in-development cards. Module availability is represented by the registry's discriminated status type, not by placeholder routes. Preserve user-approved page copy unless explicitly asked to change it.
+
+Use the existing primary blue palette for active controls, focus, and navigation. Excel green is an icon accent only.
+
+The Cost Comparison selector uses an animated full-surface primary-blue selection instead of an underline. Workspace responsiveness is based on available container width (including when the sidebar is present): narrow project tables move client/status into the project cell, and source controls and the selected-source toolbar adapt without page-level horizontal scrolling. Analytics uses the same persistent sidebar at every viewport width as other admin pages.
+
+The selected-source toolbar separates Back from Change source. Back restores only the active source browser without showing the segmented selector; project search, client filter and pagination are controlled by the parent workspace and survive browser unmounting. Change source restores the segmented selector. This is local UI state, not browser-history routing.
+
+After either source is selected, `ComparisonWorkspace` renders a collapsible control panel and permanent synchronized Original Excel / Final Production / Variance columns. Shared comparison rows accept section-specific variance content. Numeric values use final minus original (quantity, cm or kg, rounded to six decimal places): positive green, negative red, zero grey, and missing values a grey dash. Categorical comparisons use stored IDs, showing Changed in red, Unchanged in grey, or a grey dash when either ID is missing. The panel owns its local collapse state. Existing Database loads the two package versions directly; workbook parsing and cost calculations are not integrated yet.
+
+## Admin application shell
+
+`src/routes/_admin.tsx` is a pathless parent for admin pages. `src/components/layouts/AdminLayout.tsx` renders the sidebar and scrollable route outlet once, retains the existing role policy, and resets workspace scrolling on pathname changes. Admin route files live under `src/routes/_admin/`; public URLs, login, and client portal routes remain unchanged. Page loading and error content belongs inside the shared shell. The desktop sidebar is now collapsible without remounting the outlet or sidebar; its controlled preference lives in the shared shell and is stored locally under `ipac-admin-sidebar`. The sidebar animates its width and label visibility using Motion, keeps icon actions and accessible names available when collapsed, and respects reduced motion. The full-height divider supports pointer dragging and keyboard resizing. Motion tracks temporary width between 4.5rem and 16rem without updating React state per move; release snaps to the nearer endpoint and cancellation restores the saved state. The mobile drawer and responsive layout polish remain separate follow-up changes.
+
+The layout regression tests in `src/components/layouts/AdminLayout.test.tsx` use a memory router and mocked authentication to verify sidebar/workspace persistence, scroll reset, collapse/expand behavior, preference restoration, resilient storage access, access redirects, and separation from login and portal routes. Run them with `npm test -- src/components/layouts/AdminLayout.test.tsx`; regenerate the route tree through the normal Vite build when route files change.
+
+Sidebar tooltips use one shared, body-mounted overlay in `src/components/SidebarTooltip.tsx`. They appear without a hover timer in both sidebar modes, support keyboard focus and Escape, and avoid clipping by the scrollable navigation. The 80ms entrance respects reduced motion; native browser tooltips are not used for sidebar controls. Tooltips are suspended while dragging the divider.
