@@ -303,7 +303,7 @@ The Cost Comparison selector uses an animated full-surface primary-blue selectio
 
 The selected-source toolbar separates Back from Change source. Back restores only the active source browser without showing the segmented selector; project search, client filter and pagination are controlled by the parent workspace and survive browser unmounting. Change source restores the segmented selector. This is local UI state, not browser-history routing.
 
-After either source is selected, `ComparisonWorkspace` renders a collapsible control panel and permanent synchronized Original Excel / Final Production columns. The panel owns its local collapse state. Existing Database loads package dimensions; workbook parsing and cost calculations are not integrated yet.
+After either source is selected, `ComparisonWorkspace` renders a collapsible control panel and permanent synchronized Original Excel / Final Production / Variance columns. Shared comparison rows accept section-specific variance content. Dimensions use final minus original (cm, rounded to six decimal places): positive green, negative red, zero grey, and missing values a grey dash. The panel owns its local collapse state. Existing Database loads package dimensions; workbook parsing and cost calculations are not integrated yet.
 
 ## Admin application shell
 
