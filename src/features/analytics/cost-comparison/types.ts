@@ -1,4 +1,5 @@
 export type SourceMode = "excel" | "project";
+export type ComparisonLevel = "project" | "package";
 
 export interface ProjectSummary {
 	id: string;

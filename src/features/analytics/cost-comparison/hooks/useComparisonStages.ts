@@ -1,47 +1,69 @@
 import { useEffect, useState } from "react";
 import {
-	comparisonStages,
 	defaultStages,
+	getComparisonStages,
 	reorderItems,
 	restoreStages,
-	STAGE_PREFERENCE_KEY,
+	stagePreferenceKey,
 	type ComparisonStageId,
 	type ComparisonSectionId,
 	type StagePreference,
 } from "../config/comparisonStages";
+import type { ComparisonLevel } from "../types";
 
-export function useComparisonStages() {
-	const [stages, setStages] = useState(defaultStages);
+const levels = ["package", "project"] as const;
+type LevelPreferences = Record<ComparisonLevel, StagePreference[]>;
+
+function defaultPreferences(): LevelPreferences {
+	return { package: defaultStages("package"), project: defaultStages("project") };
+}
+
+export function useComparisonStages(level: ComparisonLevel) {
+	const [preferences, setPreferences] = useState(defaultPreferences);
 	const [hydrated, setHydrated] = useState(false);
+	const stages = preferences[level];
+	const definitions = getComparisonStages(level);
 
 	useEffect(() => {
-		try {
-			const saved = window.localStorage.getItem(STAGE_PREFERENCE_KEY);
-			if (saved) setStages(restoreStages(JSON.parse(saved)));
-		} catch {
-			// Storage restrictions or invalid preferences must not block comparison.
+		const restored = defaultPreferences();
+		for (const scope of levels) {
+			try {
+				const saved = window.localStorage.getItem(stagePreferenceKey(scope));
+				if (saved) restored[scope] = restoreStages(JSON.parse(saved), scope);
+			} catch {
+				// Invalid or inaccessible preferences for one scope must not affect the other.
+			}
 		}
+		setPreferences(restored);
 		setHydrated(true);
 	}, []);
 
 	useEffect(() => {
 		if (!hydrated) return;
-		try {
-			window.localStorage.setItem(STAGE_PREFERENCE_KEY, JSON.stringify(stages));
-		} catch {
-			// In-memory preferences still work.
+		for (const scope of levels) {
+			try {
+				window.localStorage.setItem(stagePreferenceKey(scope), JSON.stringify(preferences[scope]));
+			} catch {
+				// In-memory preferences still work.
+			}
 		}
-	}, [stages, hydrated]);
+	}, [preferences, hydrated]);
+
+	function updateStages(update: (current: StagePreference[]) => StagePreference[]) {
+		setPreferences((current) => ({ ...current, [level]: update(current[level]) }));
+	}
 
 	function updateStage(id: ComparisonStageId, update: (stage: StagePreference) => StagePreference) {
-		setStages((current) => current.map((stage) => stage.id === id ? update(stage) : stage));
+		updateStages((current) => current.map((stage) => stage.id === id ? update(stage) : stage));
 	}
 
 	return {
+		level,
 		stages,
-		reorder: (ids: ComparisonStageId[]) => setStages((current) => reorderItems(current, ids)),
+		hasAvailableStages: Object.values(definitions).some((stage) => stage.available),
+		reorder: (ids: ComparisonStageId[]) => updateStages((current) => reorderItems(current, ids)),
 		toggleStage: (id: ComparisonStageId) => {
-			if (comparisonStages[id].available) updateStage(id, (stage) => ({ ...stage, visible: !stage.visible }));
+			if (definitions[id].available) updateStage(id, (stage) => ({ ...stage, visible: !stage.visible }));
 		},
 		toggleExpanded: (id: ComparisonStageId) => {
 			updateStage(id, (stage) => ({ ...stage, expanded: !stage.expanded }));
@@ -50,15 +72,15 @@ export function useComparisonStages() {
 			updateStage(id, (stage) => ({ ...stage, sections: reorderItems(stage.sections, ids) }));
 		},
 		toggleSection: (id: ComparisonStageId, sectionId: ComparisonSectionId) => {
-			if (!comparisonStages[id].available) return;
+			if (!definitions[id].available) return;
 			updateStage(id, (stage) => ({
 				...stage,
 				sections: stage.sections.map((section) => section.id === sectionId ? { ...section, visible: !section.visible } : section),
 			}));
 		},
-		reset: () => setStages(defaultStages()),
+		reset: () => updateStages(() => defaultStages(level)),
 		visibleStages: stages
-			.filter(({ id, visible }) => visible && comparisonStages[id].available)
+			.filter(({ id, visible }) => visible && definitions[id].available)
 			.map((stage) => ({ ...stage, sections: stage.sections.filter(({ visible }) => visible) }))
 			.filter(({ sections }) => sections.length > 0),
 	};

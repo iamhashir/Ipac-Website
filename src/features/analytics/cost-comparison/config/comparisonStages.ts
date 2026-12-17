@@ -1,4 +1,6 @@
-/** One registry for stage controls and comparison rendering. */
+import type { ComparisonLevel } from "../types";
+
+/** Package-level registry for stage controls and comparison rendering. */
 export const comparisonStages = {
 	packaging: {
 		label: "Packaging Specifications",
@@ -23,7 +25,24 @@ export const comparisonStages = {
 
 export type ComparisonStageId = keyof typeof comparisonStages;
 export type PackagingSectionId = (typeof comparisonStages)["packaging"]["sections"][number]["id"];
-export type ComparisonSectionId = (typeof comparisonStages)[ComparisonStageId]["sections"][number]["id"];
+/** Project totals are integrated independently; never expose per-box sections here. */
+const projectStages = {
+	packaging: { label: comparisonStages.packaging.label, available: false, sections: [] },
+	manufacturing: { label: comparisonStages.manufacturing.label, available: false, sections: [] },
+	materials: { label: comparisonStages.materials.label, available: false, sections: [] },
+	manpower: { label: comparisonStages.manpower.label, available: false, sections: [] },
+	costing: { label: comparisonStages.costing.label, available: false, sections: [] },
+} as const satisfies Record<ComparisonStageId, { label: string; available: boolean; sections: readonly { id: string; label: string }[] }>;
+
+export type ComparisonSectionId = PackagingSectionId | (typeof projectStages)[ComparisonStageId]["sections"][number]["id"];
+
+export function getComparisonStages(level: ComparisonLevel): Record<ComparisonStageId, {
+	label: string;
+	available: boolean;
+	sections: readonly { id: ComparisonSectionId; label: string }[];
+}> {
+	return level === "project" ? projectStages : comparisonStages;
+}
 
 export type SectionPreference = { id: ComparisonSectionId; visible: boolean };
 export type StagePreference = {
@@ -35,12 +54,19 @@ export type StagePreference = {
 
 export const STAGE_PREFERENCE_KEY = "ipac-cost-comparison-stages";
 
-export function defaultStages(): StagePreference[] {
-	return (Object.keys(comparisonStages) as ComparisonStageId[]).map((id) => ({
+export const PROJECT_STAGE_PREFERENCE_KEY = "ipac-cost-comparison-project-stages";
+
+export function stagePreferenceKey(level: ComparisonLevel) {
+	return level === "package" ? STAGE_PREFERENCE_KEY : PROJECT_STAGE_PREFERENCE_KEY;
+}
+
+export function defaultStages(level: ComparisonLevel = "package"): StagePreference[] {
+	const definitions = getComparisonStages(level);
+	return (Object.keys(definitions) as ComparisonStageId[]).map((id) => ({
 		id,
-		visible: comparisonStages[id].available,
-		expanded: comparisonStages[id].sections.length > 0,
-		sections: comparisonStages[id].sections.map((section) => ({ id: section.id, visible: true })),
+		visible: definitions[id].available,
+		expanded: definitions[id].sections.length > 0,
+		sections: definitions[id].sections.map((section) => ({ id: section.id, visible: true })),
 	}));
 }
 
@@ -68,8 +94,8 @@ function restoreOrder<T extends { id: string }>(
 	return [...restored, ...defaults.filter(({ id }) => !seen.has(id))];
 }
 
-export function restoreStages(saved: unknown): StagePreference[] {
-	return restoreOrder(defaultStages(), saved, (stage, stored) => ({
+export function restoreStages(saved: unknown, level: ComparisonLevel = "package"): StagePreference[] {
+	return restoreOrder(defaultStages(level), saved, (stage, stored) => ({
 		...stage,
 		visible: typeof stored.visible === "boolean" ? stored.visible : stage.visible,
 		expanded: typeof stored.expanded === "boolean" ? stored.expanded : stage.expanded,

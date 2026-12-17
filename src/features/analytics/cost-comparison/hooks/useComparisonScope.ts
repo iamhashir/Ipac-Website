@@ -2,12 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { canAccessPage } from "@/lib/access";
+import type { ComparisonLevel } from "../types";
 import {
 	fetchComparisonSpecifications,
 	fetchComparisonPackages,
 } from "../services/packaging";
 
 export function useComparisonScope(orderId: string | undefined) {
+	const [level, setLevel] = useState<ComparisonLevel>("package");
 	const [requestedPackageId, setPackageId] = useState("");
 	const { user, profile, loading } = useAuth();
 	const role = profile?.roles?.name;
@@ -19,7 +21,7 @@ export function useComparisonScope(orderId: string | undefined) {
 	const packages = useQuery({
 		queryKey: [...queryKey, "packages"],
 		queryFn: ({ signal }) => fetchComparisonPackages(orderId ?? "", signal),
-		enabled,
+		enabled: enabled && level === "package",
 		staleTime,
 	});
 	const packageId =
@@ -28,11 +30,13 @@ export function useComparisonScope(orderId: string | undefined) {
 		queryKey: [...queryKey, "specifications", packageId],
 		queryFn: ({ signal }) =>
 			fetchComparisonSpecifications(orderId ?? "", packageId, signal),
-		enabled: enabled && !!packageId,
+		enabled: enabled && level === "package" && !!packageId,
 		staleTime,
 	});
 
 	return {
+		level,
+		setLevel,
 		packageId,
 		packages,
 		specifications,

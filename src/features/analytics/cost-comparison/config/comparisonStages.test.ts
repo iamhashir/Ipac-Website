@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { defaultStages, reorderItems, restoreStages } from "./comparisonStages";
+import { defaultStages, reorderItems, restoreStages, stagePreferenceKey } from "./comparisonStages";
 
 describe("comparison stage preferences", () => {
+	it("keeps independent registries and storage keys for each comparison level", () => {
+		const packageDefaults = defaultStages("package");
+		const projectDefaults = defaultStages("project");
+		expect(packageDefaults[0].sections).toHaveLength(5);
+		expect(projectDefaults.every((stage) => !stage.visible && stage.sections.length === 0)).toBe(true);
+		expect(stagePreferenceKey("package")).toBe("ipac-cost-comparison-stages");
+		expect(stagePreferenceKey("project")).not.toBe(stagePreferenceKey("package"));
+		const restored = restoreStages([{ id: "packaging", sections: [{ id: "weight", visible: true }] }], "project");
+		expect(restored[0].sections).toEqual([]);
+	});
 	it("restores independent nested visibility and order", () => {
 		const restored = restoreStages([
 			{ id: "manufacturing", visible: false },

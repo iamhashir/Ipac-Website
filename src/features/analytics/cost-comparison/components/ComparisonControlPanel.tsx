@@ -1,8 +1,10 @@
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Layers, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { useComparisonScope } from "../hooks/useComparisonScope";
 import type { useComparisonStages } from "../hooks/useComparisonStages";
+import type { ComparisonLevel } from "../types";
 import { ComparisonStageControls } from "./ComparisonStageControls";
 
 const selectClass =
@@ -23,6 +25,55 @@ function LoadError({ label, onRetry }: { label: string; onRetry: () => void }) {
 	);
 }
 
+const levels = [
+	{ id: "project", label: "Project" },
+	{ id: "package", label: "Package" },
+] as const;
+
+function ScopeSwitcher({ value, onChange }: {
+	value: ComparisonLevel;
+	onChange: (level: ComparisonLevel) => void;
+}) {
+	const groupId = useId();
+	const reducedMotion = useReducedMotion();
+	return (
+		<LayoutGroup id={groupId}>
+			<div
+				role="group"
+				aria-label="Comparison level"
+				className="grid grid-cols-2 gap-1 rounded-lg border border-app-border bg-app-input p-1"
+			>
+				{levels.map(({ id, label }) => {
+					const active = value === id;
+					return (
+						<button
+							key={id}
+							type="button"
+							aria-pressed={active}
+							onClick={() => onChange(id)}
+							className={cn(
+								"relative isolate min-h-9 min-w-0 rounded-md px-1.5 text-center text-xs font-semibold focus-visible:outline-2 focus-visible:outline-primary-500 motion-safe:transition-colors",
+								active ? "text-primary-800 dark:text-primary-100" : "text-app-text-muted hover:text-app-text-strong",
+							)}
+						>
+							{active && (
+								<motion.span
+									aria-hidden="true"
+									layoutId={reducedMotion ? undefined : "scope-surface"}
+									initial={false}
+									transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
+									className="pointer-events-none absolute inset-0 -z-10 rounded-md border border-primary-200/90 bg-primary-50 shadow-sm dark:border-primary-800 dark:bg-primary-950"
+								/>
+							)}
+							{label}
+						</button>
+					);
+				})}
+			</div>
+		</LayoutGroup>
+	);
+}
+
 export function ComparisonControlPanel({
 	projectName,
 	scope,
@@ -35,7 +86,7 @@ export function ComparisonControlPanel({
 	const [collapsed, setCollapsed] = useState(false);
 	const controlsId = useId();
 	const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
-	const { packages, packageId, selectPackage } = scope;
+	const { level, setLevel, packages, packageId, selectPackage } = scope;
 
 	return (
 		<aside
@@ -79,44 +130,54 @@ export function ComparisonControlPanel({
 							{projectName ?? "—"}
 						</p>
 					</div>
-					<label className="block space-y-1">
-						<span className="text-xs text-app-text-muted">Package</span>
-						<select
-							className={selectClass}
-							value={packageId}
-							onChange={(event) => selectPackage(event.target.value)}
-							disabled={!projectName || packages.isPending || packages.isError}
-						>
-							<option value="">
-								{!projectName
-									? "Select a project first"
-									: packages.isPending
-										? "Loading packages…"
-										: packages.isSuccess && !packages.data.length
-											? "No packages"
-											: "Select a package"}
-							</option>
-							{packages.data?.map((pkg) => (
-								<option key={pkg.id} value={pkg.id}>
-									Package {pkg.package_number}
-									{pkg.description ? ` · ${pkg.description}` : ""}
-								</option>
-							))}
-						</select>
-					</label>
-					{projectName && packages.isError && (
-						<LoadError
-							label="packages"
-							onRetry={() => void packages.refetch()}
-						/>
-					)}
-					{packageId && (
-						<p className="text-xs text-app-text-muted">
-							Dimensions and weights are per box; quantity is per package.
+					{projectName && <ScopeSwitcher value={level} onChange={setLevel} />}
+					{level === "project" ? (
+						<p className="flex items-center gap-2 text-xs text-app-text-muted">
+							<Layers className="size-4 shrink-0" aria-hidden="true" />
+							All packages combined
 						</p>
+					) : (
+						<>
+							<label className="block space-y-1">
+								<span className="text-xs text-app-text-muted">Package</span>
+								<select
+									className={selectClass}
+									value={packageId}
+									onChange={(event) => selectPackage(event.target.value)}
+									disabled={!projectName || packages.isPending || packages.isError}
+								>
+									<option value="">
+										{!projectName
+											? "Select a project first"
+											: packages.isPending
+												? "Loading packages…"
+												: packages.isSuccess && !packages.data.length
+													? "No packages"
+													: "Select a package"}
+									</option>
+									{packages.data?.map((pkg) => (
+										<option key={pkg.id} value={pkg.id}>
+											Package {pkg.package_number}
+											{pkg.description ? ` · ${pkg.description}` : ""}
+										</option>
+									))}
+								</select>
+							</label>
+							{projectName && packages.isError && (
+								<LoadError
+									label="packages"
+									onRetry={() => void packages.refetch()}
+								/>
+							)}
+							{packageId && (
+								<p className="text-xs text-app-text-muted">
+									Dimensions and weights are per box; quantity is per package.
+								</p>
+							)}
+						</>
 					)}
 				</section>
-				<ComparisonStageControls preferences={stagePreferences} />
+				<ComparisonStageControls key={level} preferences={stagePreferences} />
 				<section className="space-y-2 py-4">
 					<h3 className="font-semibold text-app-text-strong">Filters</h3>
 					<select

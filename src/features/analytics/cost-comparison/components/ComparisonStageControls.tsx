@@ -2,7 +2,7 @@ import { ChevronDown, Eye, EyeOff, GripVertical } from "lucide-react";
 import { Reorder, useDragControls, useReducedMotion } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { comparisonStages, type StagePreference } from "../config/comparisonStages";
+import { getComparisonStages, type StagePreference } from "../config/comparisonStages";
 import type { useComparisonStages } from "../hooks/useComparisonStages";
 
 type Preferences = ReturnType<typeof useComparisonStages>;
@@ -88,7 +88,7 @@ function VisibilityButton({ label, visible, available = true, onToggle }: {
 
 function StageItem({ stage, preferences }: { stage: StagePreference; preferences: Preferences }) {
 	const { id, visible, expanded, sections } = stage;
-	const definition = comparisonStages[id];
+	const definition = getComparisonStages(preferences.level)[id];
 	const detailsId = useId();
 	const sectionIds = sections.map((section) => section.id);
 	const stageIds = preferences.stages.map((item) => item.id);

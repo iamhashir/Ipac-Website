@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchComparisonSpecifications, fetchComparisonPackages } from "../services/packaging";
-import { STAGE_PREFERENCE_KEY } from "../config/comparisonStages";
+import { PROJECT_STAGE_PREFERENCE_KEY, STAGE_PREFERENCE_KEY } from "../config/comparisonStages";
 import { CostComparisonHome } from "./CostComparisonHome";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -48,6 +48,7 @@ afterEach(() => {
 	cleanup();
 	client?.clear();
 	window.localStorage.removeItem(STAGE_PREFERENCE_KEY);
+	window.localStorage.removeItem(PROJECT_STAGE_PREFERENCE_KEY);
 	vi.clearAllMocks();
 });
 
@@ -149,6 +150,61 @@ describe("CostComparisonHome", () => {
 		expect(await screen.findByRole("button", { name: "Show External dimensions" })).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Reset stage arrangement" }));
 		expect(screen.getByRole("button", { name: "Hide External dimensions" })).toBeTruthy();
+	});
+	it("switches comparison levels without losing the selected package or its preferences", async () => {
+		renderHome();
+		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
+		const level = await screen.findByRole("group", { name: "Comparison level" });
+		const projectButton = within(level).getByRole("button", { name: "Project" });
+		const packageButton = within(level).getByRole("button", { name: "Package" });
+		expect(packageButton.getAttribute("aria-pressed")).toBe("true");
+		await screen.findByRole("option", { name: "Package 1 · Electrical panel" });
+		fireEvent.change(screen.getByRole("combobox", { name: "Package" }), { target: { value: "pkg-1" } });
+		await screen.findByText("160 cm");
+		fireEvent.click(screen.getByRole("button", { name: "Hide General" }));
+		fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Weight" }), { key: "ArrowUp" });
+		const results = screen.getByRole("region", { name: "Comparison results" });
+		const titles = () => Array.from(results.querySelectorAll("h4"), (heading) => heading.textContent);
+		expect(titles()).toEqual(["SEI classification", "Internal dimensions", "Weight", "External dimensions"]);
+		const headers = ["Original Excel", "Final Production", "Variance"].map((name) => within(results).getByRole("heading", { name }));
+
+		fireEvent.click(projectButton);
+		expect(projectButton.getAttribute("aria-pressed")).toBe("true");
+		expect(screen.queryByRole("combobox", { name: "Package" })).toBeNull();
+		expect(screen.getByText("All packages combined")).toBeTruthy();
+		expect(within(results).getByText("Project-level comparison is not available yet.")).toBeTruthy();
+		expect(within(results).queryByText("160 cm")).toBeNull();
+		expect(titles()).toEqual([]);
+		expect(screen.queryByRole("button", { name: "Reorder Weight" })).toBeNull();
+		expect((screen.getByRole("button", { name: "Unavailable: Packaging Specifications" }) as HTMLButtonElement).disabled).toBe(true);
+		fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Packaging Specifications" }), { key: "ArrowDown" });
+		let stageList = screen.getByRole("list", { name: "Stage order" });
+		expect(within(stageList.children[0] as HTMLElement).getByRole("button", { name: "Reorder Manufacturing" })).toBeTruthy();
+		expect(fetchComparisonSpecifications).toHaveBeenCalledTimes(1);
+
+		fireEvent.click(packageButton);
+		expect((screen.getByRole("combobox", { name: "Package" }) as HTMLSelectElement).value).toBe("pkg-1");
+		await screen.findByText("160 cm");
+		expect(titles()).toEqual(["SEI classification", "Internal dimensions", "Weight", "External dimensions"]);
+		expect(screen.getByRole("button", { name: "Show General" })).toBeTruthy();
+		stageList = screen.getByRole("list", { name: "Stage order" });
+		expect(within(stageList.children[0] as HTMLElement).getByRole("button", { name: "Reorder Packaging Specifications" })).toBeTruthy();
+		expect(fetchComparisonPackages).toHaveBeenCalledTimes(1);
+		expect(fetchComparisonSpecifications).toHaveBeenCalledTimes(1);
+		for (const heading of headers) expect(within(results).getByRole("heading", { name: heading.textContent ?? "" })).toBe(heading);
+
+		fireEvent.click(projectButton);
+		stageList = screen.getByRole("list", { name: "Stage order" });
+		expect(within(stageList.children[0] as HTMLElement).getByRole("button", { name: "Reorder Manufacturing" })).toBeTruthy();
+		await waitFor(() => {
+			const savedProject = JSON.parse(window.localStorage.getItem(PROJECT_STAGE_PREFERENCE_KEY) ?? "[]");
+			const savedPackage = JSON.parse(window.localStorage.getItem(STAGE_PREFERENCE_KEY) ?? "[]");
+			expect(savedProject[0].id).toBe("manufacturing");
+			expect(savedPackage[0].sections.find((section: { id: string }) => section.id === "general").visible).toBe(false);
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Reset stage arrangement" }));
+		fireEvent.click(packageButton);
+		expect(screen.getByRole("button", { name: "Show General" })).toBeTruthy();
 	});
 	it("loads and compares the selected package without physical box selection", async () => {
 		renderHome();

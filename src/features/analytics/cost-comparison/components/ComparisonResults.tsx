@@ -202,11 +202,13 @@ function ComparisonFieldRow({
 export function ComparisonResults({
 	specifications,
 	visibleStages,
+	hasAvailableStages,
 	status,
 	onRetry,
 }: {
 	specifications: ComparisonSpecifications | undefined;
 	visibleStages: StagePreference[];
+	hasAvailableStages: boolean;
 	status: string;
 	onRetry?: () => void;
 }) {
@@ -231,7 +233,7 @@ export function ComparisonResults({
 				<h2 className="flex min-h-14 items-center justify-center border-b border-l border-app-border px-1 text-sm font-semibold text-app-text-strong">
 					Variance
 				</h2>
-				{visibleStages.length === 0 ? (
+				{hasAvailableStages && visibleStages.length === 0 ? (
 					<p role="status" className="col-span-3 px-3 py-8 text-center text-sm text-app-text-muted">
 						Show a stage to view comparison results.
 					</p>
