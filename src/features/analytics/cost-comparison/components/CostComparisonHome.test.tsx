@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchComparisonBoxes, fetchComparisonDimensions, fetchComparisonPackages } from "../services/packaging";
@@ -37,7 +37,7 @@ vi.mock("../services/packaging", () => ({
 		{ id: "box-2", instance_number: 2, ipac_reference: "IPAC-BOX02" },
 	] : [{ id: "box-3", instance_number: 1, ipac_reference: null }]),
 	fetchComparisonDimensions: vi.fn(async (_orderId: string, packageId: string) => packageId === "pkg-1"
-		? { original: { internal_length: 160, internal_width: 90, internal_height: 110, external_length: 166, external_width: 96, external_height: 116 }, final: { internal_length: 161, internal_width: 91, internal_height: 0, external_length: null, external_width: 97, external_height: 117 } }
+		? { original: { internal_length: 160, internal_width: 90, internal_height: 110, external_length: 166, external_width: 96, external_height: 116 }, final: { internal_length: 161, internal_width: 90, internal_height: 0, external_length: null, external_width: 97.25, external_height: 117 } }
 		: { original: { internal_length: 230, internal_width: 140, internal_height: 150, external_length: 235, external_width: 145, external_height: 155 }, final: null }),
 }));
 
@@ -72,12 +72,13 @@ describe("CostComparisonHome", () => {
 		await screen.findByRole("button", { name: "Existing Database" });
 		expect(screen.getByRole("table")).toBeTruthy();
 	});
-	it("keeps both result columns visible when the comparison controls collapse and expand", async () => {
+	it("keeps all three result columns visible when the comparison controls collapse and expand", async () => {
 		renderHome();
 		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
 		const collapse = await screen.findByRole("button", { name: "Collapse control panel" });
 		const excel = screen.getByRole("heading", { name: "Original Excel" });
 		const database = screen.getByRole("heading", { name: "Final Production" });
+		const variance = screen.getByRole("heading", { name: "Variance" });
 		const controls = document.getElementById(collapse.getAttribute("aria-controls") ?? "");
 		expect(collapse.getAttribute("aria-expanded")).toBe("true");
 		expect(controls?.hidden).toBe(false);
@@ -88,6 +89,7 @@ describe("CostComparisonHome", () => {
 		expect(controls?.hidden).toBe(true);
 		expect(screen.getByRole("heading", { name: "Original Excel" })).toBe(excel);
 		expect(screen.getByRole("heading", { name: "Final Production" })).toBe(database);
+		expect(screen.getByRole("heading", { name: "Variance" })).toBe(variance);
 
 		fireEvent.click(expand);
 		expect(screen.getByRole("button", { name: "Collapse control panel" }).getAttribute("aria-expanded")).toBe("true");
@@ -114,24 +116,27 @@ describe("CostComparisonHome", () => {
 		await screen.findByText("160 cm");
 		const results = screen.getByRole("region", { name: "Comparison results" });
 		expect(Array.from(results.querySelectorAll("h4"), (heading) => heading.textContent)).toEqual([
-			"Internal dimensions", "Internal dimensions",
-			"External dimensions", "External dimensions",
+			"Internal dimensions",
+			"External dimensions",
 		]);
-		// The shared grid renders each original/final pair in the same row.
-		expect(Array.from(results.querySelectorAll("h4 ~ div > span"), (cell) => cell.textContent)).toEqual([
-			"Length", "160 cm", "Length", "161 cm",
-			"Width", "90 cm", "Width", "91 cm",
-			"Height", "110 cm", "Height", "0 cm",
-			"Length", "166 cm", "Length", "Not recorded",
-			"Width", "96 cm", "Width", "97 cm",
-			"Height", "116 cm", "Height", "117 cm",
+		// Every row uses the same fixed original/final/variance geometry.
+		const rows = within(results).getAllByRole("group");
+		expect(rows.map((row) => Array.from(row.children, (cell) => cell.textContent))).toEqual([
+			["Length", "160 cm", "161 cm", "+1 cm"],
+			["Width", "90 cm", "90 cm", "0 cm"],
+			["Height", "110 cm", "0 cm", "-110 cm"],
+			["Length", "166 cm", "Not recorded", "—"],
+			["Width", "96 cm", "97.25 cm", "+1.25 cm"],
+			["Height", "116 cm", "117 cm", "+1 cm"],
 		]);
-		// Stage accents distinguish recorded values, including zero, from missing data.
-		expect(screen.getByText("160 cm").classList.contains("bg-warning-500/10")).toBe(true);
-		expect(screen.getByText("161 cm").classList.contains("bg-success-500/10")).toBe(true);
-		expect(screen.getByText("0 cm").classList.contains("bg-success-500/10")).toBe(true);
-		expect(screen.getByText("Not recorded").classList.contains("text-app-text-muted")).toBe(true);
-		expect(screen.getByText("Not recorded").classList.contains("bg-success-500/10")).toBe(false);
+		expect(within(rows[0]).getByText("160 cm").classList.contains("bg-warning-500/10")).toBe(true);
+		expect(within(rows[0]).getByText("161 cm").classList.contains("bg-success-500/10")).toBe(true);
+		expect(within(rows[2]).getByText("0 cm").classList.contains("bg-success-500/10")).toBe(true);
+		expect(within(rows[0]).getByText("+1 cm").classList.contains("text-success-800")).toBe(true);
+		expect(within(rows[2]).getByText("-110 cm").classList.contains("text-danger-800")).toBe(true);
+		expect(within(rows[1]).getByText("0 cm").classList.contains("text-app-text-muted")).toBe(true);
+		expect(within(rows[3]).getByText("Not recorded").classList.contains("text-app-text-muted")).toBe(true);
+		expect(within(rows[3]).getByLabelText("Variance unavailable").parentElement?.classList.contains("text-app-text-muted")).toBe(true);
 		expect(fetchComparisonDimensions).toHaveBeenCalledWith("1", "pkg-1", expect.anything());
 
 		fireEvent.change(boxSelect, { target: { value: "box-2" } });
@@ -148,6 +153,7 @@ describe("CostComparisonHome", () => {
 		await screen.findByText("230 cm");
 		expect(screen.getByText("235 cm")).toBeTruthy();
 		expect(screen.getAllByText("Not recorded")).toHaveLength(6);
+		expect(screen.getAllByLabelText("Variance unavailable")).toHaveLength(6);
 	});
 	it("Back restores the project table, search, client and page without reopening the source selector", async () => {
 		renderHome();
