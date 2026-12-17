@@ -146,6 +146,10 @@ pkd_item            item actually packed into an instance
 
 Reports, QR flows, packing progress, and allocation reconciliation depend on this distinction.
 
+### Cost Comparison
+
+The existing database source uses a read-only order / project → package → physical box scope. The first comparison renders internal and external lengths from the selected box's linked package's original and final `package_info` records. Lengths are cached by package, shared by its boxes; missing final values are not replaced by original values. Other analysis stages, filters and view options remain inactive until integrated.
+
 ## Packer and Team Model
 
 Important objects:

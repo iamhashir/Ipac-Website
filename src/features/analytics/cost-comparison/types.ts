@@ -18,3 +18,25 @@ export interface ProjectBrowserState {
 	client: string;
 	page: number;
 }
+
+export interface ComparisonPackage {
+	id: string;
+	package_number: number;
+	description: string | null;
+}
+
+export interface ComparisonBox {
+	id: string;
+	instance_number: number;
+	ipac_reference: string | null;
+}
+
+export interface PackageLengths {
+	internal_length: number | null;
+	external_length: number | null;
+}
+
+export interface ComparisonLengths {
+	original: PackageLengths | null;
+	final: PackageLengths | null;
+}

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { fetchComparisonBoxes, fetchComparisonLengths, fetchComparisonPackages } from "../services/packaging";
 import { CostComparisonHome } from "./CostComparisonHome";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -21,11 +23,39 @@ vi.mock("../hooks/useComparisonProjects", () => ({
 	}),
 }));
 
-afterEach(cleanup);
+vi.mock("@/hooks/useAuth", () => ({
+	useAuth: () => ({ user: { id: "user-1" }, profile: { roles: { name: "admin" } }, loading: false }),
+}));
+
+vi.mock("../services/packaging", () => ({
+	fetchComparisonPackages: vi.fn(async () => [
+		{ id: "pkg-1", package_number: 1, description: "Electrical panel" },
+		{ id: "pkg-2", package_number: 2, description: "Transformer" },
+	]),
+	fetchComparisonBoxes: vi.fn(async (packageId: string) => packageId === "pkg-1" ? [
+		{ id: "box-1", instance_number: 1, ipac_reference: "IPAC-BOX01" },
+		{ id: "box-2", instance_number: 2, ipac_reference: "IPAC-BOX02" },
+	] : [{ id: "box-3", instance_number: 1, ipac_reference: null }]),
+	fetchComparisonLengths: vi.fn(async (_orderId: string, packageId: string) => packageId === "pkg-1"
+		? { original: { internal_length: 160, external_length: 166 }, final: { internal_length: 161, external_length: null } }
+		: { original: { internal_length: 230, external_length: 235 }, final: null }),
+}));
+
+let client: QueryClient;
+function renderHome() {
+	client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+	return render(<QueryClientProvider client={client}><CostComparisonHome /></QueryClientProvider>);
+}
+
+afterEach(() => {
+	cleanup();
+	client?.clear();
+	vi.clearAllMocks();
+});
 
 describe("CostComparisonHome", () => {
 	it("defaults to the database source and filters projects by reference", () => {
-		render(<CostComparisonHome />);
+		renderHome();
 		expect(screen.getByRole("button", { name: "Existing Database" }).getAttribute("aria-pressed")).toBe("true");
 		expect(screen.getByText("Compare planned and actual production costs.")).toBeTruthy();
 		fireEvent.change(screen.getByRole("searchbox"), { target: { value: "IPAC-002" } });
@@ -33,21 +63,21 @@ describe("CostComparisonHome", () => {
 		expect(screen.getByRole("button", { name: "Project Beta" })).toBeTruthy();
 	});
 	it("selects a project and restores the source picker on change", async () => {
-		render(<CostComparisonHome />);
+		renderHome();
 		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
 		const change = await screen.findByRole("button", { name: "Change source" });
-		expect(screen.getByText("Project Alpha")).toBeTruthy();
+		expect(screen.getAllByText("Project Alpha").length).toBeGreaterThan(0);
 		expect(screen.getByText("IPAC-001 · Client A · completed")).toBeTruthy();
 		fireEvent.click(change);
 		await screen.findByRole("button", { name: "Existing Database" });
 		expect(screen.getByRole("table")).toBeTruthy();
 	});
-	it("keeps Excel and Database visible when the comparison controls collapse and expand", async () => {
-		render(<CostComparisonHome />);
+	it("keeps both result columns visible when the comparison controls collapse and expand", async () => {
+		renderHome();
 		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
 		const collapse = await screen.findByRole("button", { name: "Collapse control panel" });
-		const excel = screen.getByRole("heading", { name: "Excel" });
-		const database = screen.getByRole("heading", { name: "Database" });
+		const excel = screen.getByRole("heading", { name: "Original Excel" });
+		const database = screen.getByRole("heading", { name: "Final Production" });
 		const controls = document.getElementById(collapse.getAttribute("aria-controls") ?? "");
 		expect(collapse.getAttribute("aria-expanded")).toBe("true");
 		expect(controls?.hidden).toBe(false);
@@ -56,15 +86,54 @@ describe("CostComparisonHome", () => {
 		const expand = screen.getByRole("button", { name: "Expand control panel" });
 		expect(expand.getAttribute("aria-expanded")).toBe("false");
 		expect(controls?.hidden).toBe(true);
-		expect(screen.getByRole("heading", { name: "Excel" })).toBe(excel);
-		expect(screen.getByRole("heading", { name: "Database" })).toBe(database);
+		expect(screen.getByRole("heading", { name: "Original Excel" })).toBe(excel);
+		expect(screen.getByRole("heading", { name: "Final Production" })).toBe(database);
 
 		fireEvent.click(expand);
 		expect(screen.getByRole("button", { name: "Collapse control panel" }).getAttribute("aria-expanded")).toBe("true");
 		expect(controls?.hidden).toBe(false);
 	});
+	it("loads scope progressively and compares only the selected physical box's package lengths", async () => {
+		renderHome();
+		fireEvent.click(screen.getByRole("button", { name: "Select Project Alpha" }));
+		const packageSelect = await screen.findByRole("combobox", { name: "Package" }) as HTMLSelectElement;
+		await screen.findByRole("option", { name: "Package 1 · Electrical panel" });
+		expect(fetchComparisonPackages).toHaveBeenCalledWith("1", expect.anything());
+		expect(fetchComparisonBoxes).not.toHaveBeenCalled();
+		expect(fetchComparisonLengths).not.toHaveBeenCalled();
+		expect(screen.getByRole("heading", { name: "Original Excel" })).toBeTruthy();
+		expect(screen.getByRole("heading", { name: "Final Production" })).toBeTruthy();
+
+		fireEvent.change(packageSelect, { target: { value: "pkg-1" } });
+		await screen.findByRole("option", { name: "Box 1 · IPAC-BOX01" });
+		const boxSelect = screen.getByRole("combobox", { name: "Box" }) as HTMLSelectElement;
+		expect(fetchComparisonBoxes).toHaveBeenCalledWith("pkg-1", expect.anything());
+		expect(fetchComparisonLengths).not.toHaveBeenCalled();
+
+		fireEvent.change(boxSelect, { target: { value: "box-1" } });
+		await screen.findByText("160 cm");
+		expect(screen.getByText("166 cm")).toBeTruthy();
+		expect(screen.getByText("161 cm")).toBeTruthy();
+		expect(screen.getByText("Not recorded")).toBeTruthy();
+		expect(fetchComparisonLengths).toHaveBeenCalledWith("1", "pkg-1", expect.anything());
+
+		fireEvent.change(boxSelect, { target: { value: "box-2" } });
+		expect(screen.getByText("160 cm")).toBeTruthy();
+		expect(fetchComparisonLengths).toHaveBeenCalledTimes(1);
+
+		fireEvent.change(packageSelect, { target: { value: "pkg-2" } });
+		await screen.findByRole("option", { name: "Box 1" });
+		expect(boxSelect.value).toBe("");
+		expect(screen.queryByText("160 cm")).toBeNull();
+		expect(screen.getByText("Select a package and box to compare.")).toBeTruthy();
+
+		fireEvent.change(boxSelect, { target: { value: "box-3" } });
+		await screen.findByText("230 cm");
+		expect(screen.getByText("235 cm")).toBeTruthy();
+		expect(screen.getAllByText("Not recorded")).toHaveLength(2);
+	});
 	it("Back restores the project table, search, client and page without reopening the source selector", async () => {
-		render(<CostComparisonHome />);
+		renderHome();
 		fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Batch" } });
 		fireEvent.change(screen.getByRole("combobox", { name: "Filter by client" }), { target: { value: "a" } });
 		fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -81,7 +150,7 @@ describe("CostComparisonHome", () => {
 		expect(screen.getByRole("button", { name: "Existing Database" }).getAttribute("aria-pressed")).toBe("true");
 	});
 	it("updates the selected state while switching between sources", async () => {
-		render(<CostComparisonHome />);
+		renderHome();
 		const excel = screen.getByRole("button", { name: "Excel Workbook" });
 		const project = screen.getByRole("button", { name: "Existing Database" });
 		expect(project.getAttribute("aria-pressed")).toBe("true");
@@ -95,7 +164,7 @@ describe("CostComparisonHome", () => {
 		expect(project.getAttribute("aria-pressed")).toBe("true");
 	});
 	it("switches to Excel and selects a local workbook without parsing", async () => {
-		render(<CostComparisonHome />);
+		renderHome();
 		fireEvent.click(screen.getByRole("button", { name: "Excel Workbook" }));
 		await screen.findByText("Drop your Excel workbook here");
 		const input = screen.getByLabelText("Excel workbook", { exact: true });
@@ -105,8 +174,8 @@ describe("CostComparisonHome", () => {
 		await screen.findByRole("button", { name: "Change source" });
 		await waitFor(() => expect(screen.getByText("quotation.xlsx")).toBeTruthy());
 		expect(screen.getByText("Analysis is not available yet.")).toBeTruthy();
-		expect(screen.getByRole("heading", { name: "Excel" })).toBeTruthy();
-		expect(screen.getByRole("heading", { name: "Database" })).toBeTruthy();
+		expect(screen.getByRole("heading", { name: "Original Excel" })).toBeTruthy();
+		expect(screen.getByRole("heading", { name: "Final Production" })).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Back" }));
 		await screen.findByText("Drop your Excel workbook here");
 		expect(screen.queryByRole("group", { name: "Analysis source" })).toBeNull();

@@ -42,7 +42,7 @@ export function CostComparisonHome() {
 				{selected ? (
 					<motion.div key="selected" initial={{ opacity: 0, y: reduced ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transition}>
 						<SelectedSourceToolbar source={selected} onBack={() => setSelected(null)} onChange={changeSource} />
-						<ComparisonWorkspace />
+						<ComparisonWorkspace source={selected} />
 					</motion.div>
 				) : (
 					<motion.div key="sources" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transition} className="min-w-0 space-y-4 @lg:space-y-5">
