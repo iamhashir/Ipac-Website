@@ -126,6 +126,12 @@ describe("CostComparisonHome", () => {
 			"Width", "96 cm", "Width", "97 cm",
 			"Height", "116 cm", "Height", "117 cm",
 		]);
+		// Stage accents distinguish recorded values, including zero, from missing data.
+		expect(screen.getByText("160 cm").classList.contains("bg-warning-500/10")).toBe(true);
+		expect(screen.getByText("161 cm").classList.contains("bg-success-500/10")).toBe(true);
+		expect(screen.getByText("0 cm").classList.contains("bg-success-500/10")).toBe(true);
+		expect(screen.getByText("Not recorded").classList.contains("text-app-text-muted")).toBe(true);
+		expect(screen.getByText("Not recorded").classList.contains("bg-success-500/10")).toBe(false);
 		expect(fetchComparisonDimensions).toHaveBeenCalledWith("1", "pkg-1", expect.anything());
 
 		fireEvent.change(boxSelect, { target: { value: "box-2" } });
