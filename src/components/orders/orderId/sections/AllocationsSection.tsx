@@ -36,6 +36,7 @@ export function AllocationsSection({
 	const [reconcileOpen, setReconcileOpen] = useState(false);
 
 	const rows = allocations.data || [];
+	const hasWarehouseLocations = rows.some(row => !!row.storage_label);
 
 	const filtered = useMemo(() => {
 		const q = search.trim().toLowerCase();
@@ -44,6 +45,8 @@ export function AllocationsSection({
 					[
 						r.items_db?.item_num,
 						r.items_db?.description,
+						r.source_description,
+						r.storage_label,
 						r.destinations?.code,
 					].some((f) =>
 						String(f || "")
@@ -121,7 +124,7 @@ export function AllocationsSection({
 				type="text"
 				value={search}
 				onChange={(e) => setSearch(e.target.value)}
-				placeholder="Filter by item #, description, or destination..."
+				placeholder={hasWarehouseLocations ? "Filter by item #, description, storage bin, or destination..." : "Filter by item #, description, or destination..."}
 				className="w-full mb-3 px-3 py-2 border border-neutral-300 rounded-lg text-sm"
 			/>
 
@@ -145,9 +148,11 @@ export function AllocationsSection({
 							<tr className="border-b border-neutral-100 text-left text-neutral-500">
 								<th className="py-2 px-2 font-medium">Item #</th>
 								<th className="py-2 px-2 font-medium">Description</th>
+								{hasWarehouseLocations && <th className="py-2 px-2 font-medium">Storage location</th>}
 								<th className="py-2 px-2 font-medium">Destination</th>
 								<th className="py-2 px-2 font-medium text-right">Expected</th>
 								<th className="py-2 px-2 font-medium text-right">Packed</th>
+								{hasWarehouseLocations && <th className="py-2 px-2 font-medium text-right">Remaining</th>}
 								<th className="py-2 px-2 font-medium">SB</th>
 							</tr>
 						</thead>
@@ -158,8 +163,9 @@ export function AllocationsSection({
 										{row.items_db?.item_num || "—"}
 									</td>
 									<td className="py-2 px-2 text-neutral-600 max-w-xs truncate">
-										{row.items_db?.description || "—"}
+										{row.source_description || row.items_db?.description || "—"}
 									</td>
+									{hasWarehouseLocations && <td title={row.storage_label} className="py-2 px-2 text-neutral-600 max-w-xs break-words">{row.storage_label || "—"}</td>}
 									<td className="py-2 px-2 text-neutral-600 whitespace-nowrap">
 										{row.destinations?.code || "—"}
 									</td>
@@ -193,6 +199,7 @@ export function AllocationsSection({
 									<td className="py-2 px-2 text-right tabular-nums text-neutral-700">
 										{row.packed_qty}
 									</td>
+									{hasWarehouseLocations && <td className="py-2 px-2 text-right tabular-nums">{Math.max(0,Number(row.expected_qty)-Number(row.packed_qty))}</td>}
 									<td className="py-2 px-2">
 										{row.is_standard_box ? (
 											<span className="inline-block px-1.5 py-0.5 rounded bg-steel-100 text-steel-700 text-[10px] font-bold">

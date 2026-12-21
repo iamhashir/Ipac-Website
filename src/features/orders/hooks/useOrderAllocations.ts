@@ -8,6 +8,8 @@ export interface AllocationRow {
 	expected_qty: number;
 	packed_qty: number;
 	is_standard_box: boolean;
+	storage_label?: string;
+	source_description?: string;
 	items_db: {
 		id: string;
 		item_num: string | null;

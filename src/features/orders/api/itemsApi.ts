@@ -33,15 +33,16 @@ export async function fetchClientInventory(
 	if (!clientId) return [];
 	// Narrowed to fields actually consumed (dropdowns, dimension
 	// matching, availability calc) — items_db is a wide table
-	const { data, error } = await supabase
-		.from("items_db")
-		.select(
-			"id, item_num, description, warehouse_location, expected_qty, packed_qty, length, width, height",
-		)
-		.eq("client_id", clientId)
-		.order("item_num");
-	if (error) throw error;
-	return data;
+	const pageSize = 1000;
+	const rows: any[] = [];
+	for (let start = 0; ; start += pageSize) {
+		const { data, error } = await supabase.from("items_db")
+			.select("id, item_num, description, warehouse_location, expected_qty, packed_qty, length, width, height")
+			.eq("client_id", clientId).order("item_num").order("id").range(start, start + pageSize - 1);
+		if (error) throw error;
+		rows.push(...(data || []));
+		if ((data || []).length < pageSize) return rows;
+	}
 }
 
 /** Fetches all pkg_category rows for a client. */
