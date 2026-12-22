@@ -4,6 +4,7 @@
 import ExcelJS from "exceljs";
 import * as XLSX from "xlsx";
 import { isManifestWorksheet, type ManifestWorksheet } from "./manifestParser";
+import { looksLikeWarehouseWorksheet } from "./warehouseInventoryParser";
 
 const buildExcelJsWorksheets = (
 	workbook: ExcelJS.Workbook,
@@ -43,6 +44,7 @@ const getExtension = (fileName: string): string => {
 /** Load the file and return the worksheet that looks like the items manifest. */
 export const loadManifestWorksheet = async (
 	file: File,
+	acceptWarehouse = false,
 ): Promise<ManifestWorksheet | null> => {
 	const buffer = await file.arrayBuffer();
 	const extension = getExtension(file.name);
@@ -70,5 +72,5 @@ export const loadManifestWorksheet = async (
 	}
 
 	if (!worksheets.length) return null;
-	return worksheets.find(isManifestWorksheet) || worksheets[0];
+	return (acceptWarehouse ? worksheets.find(looksLikeWarehouseWorksheet) : undefined) || worksheets.find(isManifestWorksheet) || worksheets[0];
 };

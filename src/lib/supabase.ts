@@ -280,7 +280,30 @@ export const db = {
 			if (rows.length < pageSize) break;
 			from += pageSize;
 		}
-		return { data: all, error: null };
+		// Warehouse source locations belong to the order, not the client's shared catalog.
+		const locations = new Map<string, { labels: string[]; description: string }>();
+		for (let offset = 0; ; offset += pageSize) {
+			const { data, error } = await supabase.from("order_warehouse_items")
+				.select("items_db_id, storeroom, default_bin, source_description")
+				.eq("order_id", orderId).order("items_db_id").order("storeroom").order("default_bin")
+				.range(offset, offset + pageSize - 1);
+			if (error) {
+				// Rolling deployment before the migration: preserve legacy display.
+				if (error.code === "PGRST205" || error.code === "42P01") break;
+				throw error;
+			}
+			for (const row of data || []) {
+				const current = locations.get(row.items_db_id) || { labels: [], description: "" };
+				current.labels.push(`${row.storeroom} / ${row.default_bin}`);
+				if (!current.description) current.description = row.source_description || "";
+				locations.set(row.items_db_id, current);
+			}
+			if ((data || []).length < pageSize) break;
+		}
+		return { data: all.map(row => {
+			const location = locations.get(String(row.items_db_id));
+			return location ? { ...row, storage_label: location.labels.join(", "), source_description: location.description } : row;
+		}), error: null };
 	},
 
 	// Edit an allocation's expected_qty (RPC keeps the items_db rollup in sync).

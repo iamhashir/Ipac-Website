@@ -17,7 +17,8 @@ import type {
 	CategoryOption,
 	DestinationOption,
 } from "@/features/orders/hooks/useOrderAllocations";
-import { db } from "@/lib/supabase";
+import { db, supabase } from "@/lib/supabase";
+import { looksLikeWarehouseWorksheet, parseWarehouseInventory, warehouseRowsForPreview, type WarehouseInventoryRow } from "@/components/clients/manifest/warehouseInventoryParser";
 
 interface ReconcileAllocationsModalProps {
 	open: boolean;
@@ -52,6 +53,7 @@ export function ReconcileAllocationsModal({
 	const [parsing, setParsing] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [diff, setDiff] = useState<ReconcileDiff | null>(null);
+	const [warehouseRows, setWarehouseRows] = useState<WarehouseInventoryRow[] | null>(null);
 	const [applying, setApplying] = useState(false);
 	const [resultMsg, setResultMsg] = useState<string | null>(null);
 
@@ -60,6 +62,7 @@ export function ReconcileAllocationsModal({
 		setParsing(false);
 		setError(null);
 		setDiff(null);
+		setWarehouseRows(null);
 		setApplying(false);
 		setResultMsg(null);
 	};
@@ -69,9 +72,15 @@ export function ReconcileAllocationsModal({
 		setFileName(file.name);
 		setParsing(true);
 		try {
-			const worksheet = await loadManifestWorksheet(file);
+			const worksheet = await loadManifestWorksheet(file, true);
 			if (!worksheet) {
 				setError("Could not read any worksheet from this file.");
+				return;
+			}
+			if (looksLikeWarehouseWorksheet(worksheet)) {
+				const rows = parseWarehouseInventory(worksheet);
+				setWarehouseRows(rows);
+				setDiff(buildReconcileDiff(warehouseRowsForPreview(rows), allocations, catalog, destinations));
 				return;
 			}
 			const parsed = parseManifestWorksheet(worksheet);
@@ -128,6 +137,17 @@ export function ReconcileAllocationsModal({
 		setApplying(true);
 		setError(null);
 		try {
+			if (warehouseRows) {
+				const { data, error: importError } = await supabase.rpc("reconcile_warehouse_inventory", {
+					p_order_id: orderId, p_rows: warehouseRows,
+				});
+				if (importError) throw importError;
+				onApplied();
+				setResultMsg(`${data?.source_rows ?? warehouseRows.length} rows reconciled · ${data?.total_qty ?? warehouseRows.reduce((sum,r)=>sum+r.qty,0)} units · ${data?.new_items ?? 0} new catalog items`);
+				setDiff(null);
+				setWarehouseRows(null);
+				return;
+			}
 			// 1. Create brand-new catalog items ONCE per item number (sequential, so the
 			// same new item going to two destinations can't double-insert / hit the
 			// (client_id, item_num) unique constraint).
@@ -227,9 +247,7 @@ export function ReconcileAllocationsModal({
 						Reconcile items from Excel
 					</Dialog.Title>
 					<Dialog.Description className="text-xs text-neutral-500 mb-4">
-						Drop the corrected items file — quantity is read from column A.
-						Matching items have their expected updated; new items are added;
-						nothing is deleted.
+						Drop a corrected manifest or warehouse inventory file. Warehouse format uses Current Balance as the packing quantity and UNASSIGNED as the destination. Existing allocations absent from the file are kept.
 					</Dialog.Description>
 
 					<label className="flex items-center justify-center gap-2 border-2 border-dashed border-neutral-300 rounded-lg py-6 cursor-pointer hover:border-primary-400 text-sm text-neutral-600">
@@ -259,10 +277,17 @@ export function ReconcileAllocationsModal({
 						<p className="mt-3 text-sm text-success-700">Done — {resultMsg}.</p>
 					)}
 
+					{warehouseRows && (
+						<div className="mt-3 rounded-lg border border-neutral-200 p-3 text-sm">
+							<p className="font-semibold">Warehouse inventory · UNASSIGNED</p>
+							<p>{warehouseRows.length} storage rows · {new Set(warehouseRows.map(r=>r.item_num)).size} unique items · {warehouseRows.reduce((sum,r)=>sum+r.qty,0)} units</p>
+							<p className="text-xs text-neutral-500">Existing categories and packed quantities are preserved. Separate locations are retained. Apply is atomic; other projects are not overwritten.</p>
+						</div>
+					)}
 					{diff && (
 						<div className="mt-4 space-y-3">
 							<DiffSection
-								title="New items (will be added)"
+								title="New allocations (will be added)"
 								tone="success"
 								count={diff.toAdd.length}
 								rows={diff.toAdd.map((r) => ({
@@ -319,15 +344,15 @@ export function ReconcileAllocationsModal({
 								Close
 							</button>
 						</Dialog.Close>
-						{diff && (diff.toAdd.length > 0 || diff.toChange.length > 0) && (
+						{diff && (warehouseRows || diff.toAdd.length > 0 || diff.toChange.length > 0) && (
 							<button
 								type="button"
 								onClick={handleApply}
-								disabled={applying}
+								disabled={applying || (!!warehouseRows && !destinations.some(d=>d.code==="UNASSIGNED"))}
 								className="flex items-center gap-2 px-4 py-2 text-sm bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50"
 							>
 								{applying && <Loader2 className="w-4 h-4 animate-spin" />}
-								Apply ({diff.toChange.length} update, {diff.toAdd.length} add)
+								{warehouseRows ? "Apply warehouse reconciliation" : `Apply (${diff.toChange.length} update, ${diff.toAdd.length} add)`}
 							</button>
 						)}
 					</div>
