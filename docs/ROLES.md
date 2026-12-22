@@ -314,3 +314,7 @@ Answer these first:
 Do not autonomously rename, merge, delete, or reassign roles; broaden frontend access; weaken RLS; remove ownership/client checks; change security-definer functions; or expose service-role behavior to clients.
 
 Any such change requires explicit approval and impact review.
+
+## Analytics access
+
+The initial Analytics page policy allows admin, director and executive; sales retains its existing pages but not Analytics. Client, packer and unknown roles are denied. The sidebar uses the centralized policy, and the Analytics parent layout checks permission before rendering child content. This is a frontend boundary only; backend authorization must be designed before financial data is exposed.
